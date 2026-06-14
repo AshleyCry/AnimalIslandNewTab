@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type WheelEvent } from "react";
 import { ChevronLeft, ChevronRight, ExternalLink } from "lucide-react";
 import { useNewtabStore } from "../../store";
 import { useBookmarkFavicon } from "./useBookmarkFavicon";
+import { useI18n } from "../../i18n";
 
 const PAGE_SIZE = 8;
 const SWIPE_THRESHOLD = 50;
@@ -33,6 +34,7 @@ function BookmarkFavicon({ url }: { url: string }) {
 }
 
 export function Bookmarks() {
+  const { t } = useI18n();
   const bookmarkItems = useNewtabStore((state) => state.config.bookmarkItems);
   const [pageIndex, setPageIndex] = useState(0);
   const [pageDirection, setPageDirection] = useState<PageDirection>("next");
@@ -145,7 +147,7 @@ export function Bookmarks() {
         <>
           <button
             type="button"
-            aria-label="上一页书签"
+            aria-label={t("bookmarksPreviousPage")}
             disabled={!canGoPrevious}
             className={[
               "absolute left-0 top-1/2 sm:top-11 z-10 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-3 border-white bg-[#FDF4E6] text-[#8A7966] shadow-[0_4px_0_#bdaea0] transition-all sm:-translate-x-full",
@@ -159,7 +161,7 @@ export function Bookmarks() {
           </button>
           <button
             type="button"
-            aria-label="下一页书签"
+            aria-label={t("bookmarksNextPage")}
             disabled={!canGoNext}
             className={[
               "absolute right-0 top-1/2 sm:top-11 z-10 flex h-8 w-8 translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-3 border-white bg-[#FDF4E6] text-[#8A7966] shadow-[0_4px_0_#bdaea0] transition-all sm:translate-x-full",
@@ -209,7 +211,7 @@ export function Bookmarks() {
         {bookmarkItems.length === 0 ? (
           <div className="col-span-2 flex flex-col items-center justify-center gap-2 rounded-[28px] border-4 border-dashed border-[#E5D9B4] bg-white/50 px-6 py-8 text-center text-[#8A7966] min-[420px]:col-span-4 sm:col-span-8">
             <ExternalLink className="h-8 w-8" />
-            <span className="font-bold">暂无书签</span>
+            <span className="font-bold">{t("bookmarksEmpty")}</span>
           </div>
         ) : null}
       </div>
@@ -219,7 +221,7 @@ export function Bookmarks() {
             <button
               key={index}
               type="button"
-              aria-label={`切换到第 ${index + 1} 页`}
+              aria-label={t("bookmarksGoToPage", { page: index + 1 })}
               aria-current={index === pageIndex ? "page" : undefined}
               className={[
                 "h-3 w-3 rounded-full transition-all",

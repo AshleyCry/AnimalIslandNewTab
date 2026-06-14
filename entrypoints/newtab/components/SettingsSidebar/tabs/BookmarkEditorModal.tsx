@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Button, Input, Modal } from "animal-island-ui";
 import type { BookmarkItem } from "../../../store";
+import { useI18n } from "../../../i18n";
 
 type BookmarkDraft = {
   title: string;
@@ -37,6 +38,7 @@ function BookmarkEditorModal({
   onClose,
   onSave,
 }: BookmarkEditorModalProps) {
+  const { t } = useI18n();
   const [draft, setDraft] = useState<BookmarkDraft>({
     title: "",
     url: "",
@@ -62,7 +64,7 @@ function BookmarkEditorModal({
     const url = normalizeUrl(draft.url);
 
     if (!title || !url) {
-      setFormError("请填写标题和 URL");
+      setFormError(t("bookmarkRequired"));
       return;
     }
 
@@ -76,7 +78,7 @@ function BookmarkEditorModal({
   return (
     <Modal
       open={open}
-      title={bookmarkItem ? "编辑快捷方式" : "新增快捷方式"}
+      title={bookmarkItem ? t("bookmarkEditTitle") : t("bookmarkAddTitle")}
       width={420}
       footer={null}
       onClose={onClose}
@@ -84,10 +86,12 @@ function BookmarkEditorModal({
     >
       <div className="space-y-4 w-full">
         <label className="block space-y-2">
-          <span className="text-sm font-black text-[#725d42]">标题</span>
+          <span className="text-sm font-black text-[#725d42]">
+            {t("bookmarkTitle")}
+          </span>
           <Input
             value={draft.title}
-            placeholder="例如 GitHub"
+            placeholder={t("bookmarkTitlePlaceholder")}
             onChange={(event) =>
               setDraft((currentDraft) => ({
                 ...currentDraft,
@@ -110,7 +114,9 @@ function BookmarkEditorModal({
           />
         </label>
         <label className="block space-y-2">
-          <span className="text-sm font-black text-[#725d42]">背景颜色</span>
+          <span className="text-sm font-black text-[#725d42]">
+            {t("bookmarkBackgroundColor")}
+          </span>
           <div className="flex items-center gap-3">
             <input
               type="color"
@@ -142,10 +148,10 @@ function BookmarkEditorModal({
         ) : null}
         <div className="flex gap-3">
           <Button block type="primary" onClick={handleSave}>
-            保存
+            {t("commonSave")}
           </Button>
           <Button block type="text" onClick={onClose}>
-            取消
+            {t("commonCancel")}
           </Button>
         </div>
       </div>

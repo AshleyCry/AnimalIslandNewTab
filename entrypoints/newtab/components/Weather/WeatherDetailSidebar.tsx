@@ -19,7 +19,7 @@ import {
   Droplet,
 } from "lucide-react";
 import type { OpenWeatherData } from "../../hooks/useOpenWeather";
-import { useNewtabStore, type WeatherLocationMode } from "../../store";
+import { useI18n } from "../../i18n";
 import Sidebar from "../Sidebar";
 import { getWeatherIcon, getWeatherIconColor } from "./weatherIcons";
 
@@ -70,16 +70,19 @@ function formatUpdatedAt(value: string) {
   return date.isValid() ? date.format("YYYY-MM-DD HH:mm") : "--";
 }
 
-function getWindDirectionText(degree: number) {
+function getWindDirectionText(
+  degree: number,
+  t: ReturnType<typeof useI18n>["t"],
+) {
   const directions = [
-    "北风",
-    "东北风",
-    "东风",
-    "东南风",
-    "南风",
-    "西南风",
-    "西风",
-    "西北风",
+    t("windNorth"),
+    t("windNorthEast"),
+    t("windEast"),
+    t("windSouthEast"),
+    t("windSouth"),
+    t("windSouthWest"),
+    t("windWest"),
+    t("windNorthWest"),
   ];
   const index = Math.round(degree / 45) % directions.length;
 
@@ -172,15 +175,13 @@ function WeatherDetailContent({
   isLoading,
   error,
 }: Pick<WeatherDetailSidebarProps, "data" | "isLoading" | "error">) {
+  const { t } = useI18n();
   const [isDailyForecastExpanded, setIsDailyForecastExpanded] = useState(false);
-  const weatherLocationMode = useNewtabStore(
-    (state) => state.config.weatherLocationMode,
-  );
 
   if (isLoading) {
     return (
       <div className="rounded-lg bg-[#fffaf0] p-4 text-sm font-black text-[#8a7966]">
-        正在获取天气详情...
+        {t("weatherDetailsLoading")}
       </div>
     );
   }
@@ -188,7 +189,7 @@ function WeatherDetailContent({
   if (error || !data) {
     return (
       <div className="rounded-lg bg-[#fffaf0] p-4 text-sm font-black text-[#8a7966]">
-        {error ?? "天气详情暂不可用"}
+        {error ?? t("weatherDetailsUnavailable")}
       </div>
     );
   }
@@ -225,7 +226,9 @@ function WeatherDetailContent({
             <div className="min-w-0">
               <div className="mb-1 flex w-fit max-w-full items-center gap-1 rounded-full bg-[#59C19D] px-2.5 py-1 text-xs font-black text-white">
                 <MapPin className="h-3.5 w-3.5" />
-                <span className="truncate">{data.location || "当前位置"}</span>
+                <span className="truncate">
+                  {data.location || t("weatherCurrentLocation")}
+                </span>
               </div>
               <div className="text-5xl font-black leading-none text-[#5f432d]">
                 {data.currentTemperature}℃
@@ -235,7 +238,10 @@ function WeatherDetailContent({
           <div className="shrink-0 rounded-lg border-2 border-[#eadfcb] bg-[#fdf8e4] border-b-0 px-3 py-2 text-right shadow-[0_3px_0_rgba(216,192,149,0.8)]">
             <div className="text-lg font-black">{data.condition}</div>
             <div className="mt-1 text-sm font-bold text-[#8a7966]">
-              最高 {data.highTemperature}℃ / 最低 {data.lowTemperature}℃
+              {t("weatherHighLow", {
+                high: data.highTemperature,
+                low: data.lowTemperature,
+              })}
             </div>
           </div>
         </div>
@@ -258,8 +264,8 @@ function WeatherDetailContent({
       <section className="mb-4 rounded-lg border-2 border-[#eadfcb] bg-[#fdf8e4] border-b-0 p-4 shadow-[0_4px_0_rgba(216,192,149,0.8)]">
         <SectionHeader
           icon={<Clock3 className="h-4 w-4" />}
-          title="未来24小时天气"
-          note="温度 / 降水"
+          title={t("weatherNext24Hours")}
+          note={t("weatherTemperaturePrecipitation")}
         />
         <div className="weather-detail-scrollbar flex gap-3 overflow-x-auto pb-1">
           {data.hourlyForecast.map((item) => (
@@ -295,7 +301,7 @@ function WeatherDetailContent({
       <section className="mb-4 rounded-lg border-2 border-[#eadfcb] bg-[#fdf8e4] border-b-0 p-4 shadow-[0_4px_0_rgba(216,192,149,0.8)]">
         <SectionHeader
           icon={<CalendarDays className="h-4 w-4" />}
-          title="近15日天气"
+          title={t("weatherNext15Days")}
         />
         <div className="space-y-2">
           {visibleDailyForecast.map((item) => (
@@ -328,8 +334,12 @@ function WeatherDetailContent({
               }
             >
               {isDailyForecastExpanded
-                ? "收起"
-                : `展开其余 ${data.dailyForecast.length - COLLAPSED_DAILY_FORECAST_COUNT} 天`}
+                ? t("settingsCollapse")
+                : t("weatherExpandRemainingDays", {
+                    count:
+                      data.dailyForecast.length -
+                      COLLAPSED_DAILY_FORECAST_COUNT,
+                  })}
             </Button>
           </div>
         ) : null}
@@ -337,7 +347,9 @@ function WeatherDetailContent({
 
       <section className="mb-4 grid grid-cols-2 gap-3">
         <DetailMetric
-          label={`空气质量${data.airQuality.level ? ` ${data.airQuality.level}` : ""}`}
+          label={t("weatherAirQuality", {
+            level: data.airQuality.level ? ` ${data.airQuality.level}` : "",
+          })}
           value={data.airQuality.aqi === null ? "--" : `${data.airQuality.aqi}`}
           icon={<Waves className="h-4 w-4" />}
           hint={`PM2.5 ${
@@ -347,42 +359,45 @@ function WeatherDetailContent({
           accentTextClassName="text-[#3b9f7f]"
         />
         <DetailMetric
-          label="紫外线"
+          label={t("weatherUvIndex")}
           value={String(data.uvIndex)}
           icon={<Sun className="h-4 w-4" />}
-          hint={data.uvIndex >= 6 ? "注意防晒" : "强度较低"}
+          hint={data.uvIndex >= 6 ? t("weatherUvProtect") : t("weatherUvLow")}
           accentClassName="bg-[#ffc53d]"
           accentTextClassName="text-[#c48700]"
         />
         <DetailMetric
-          label="湿度"
+          label={t("weatherHumidityLabel")}
           value={`${data.humidity}%`}
           icon={<Umbrella className="h-4 w-4" />}
-          hint="当前相对湿度"
+          hint={t("weatherHumidityHint")}
           accentClassName="bg-[#42a5f5]"
           accentTextClassName="text-[#2f8bc6]"
         />
         <DetailMetric
-          label="体感温度"
+          label={t("weatherFeelsLike")}
           value={`${data.apparentTemperature}℃`}
           icon={<Thermometer className="h-4 w-4" />}
-          hint="结合湿度与风感"
+          hint={t("weatherFeelsLikeHint")}
           accentClassName="bg-[#f28b66]"
           accentTextClassName="text-[#cf6744]"
         />
         <DetailMetric
-          label="风力信息"
+          label={t("weatherWindInfo")}
           value={`${data.windSpeed} km/h`}
           icon={<Wind className="h-4 w-4" />}
-          hint={`${getWindDirectionText(data.windDirection)} 阵风 ${data.windGusts}km/h`}
+          hint={t("weatherWindGust", {
+            direction: getWindDirectionText(data.windDirection, t),
+            gusts: data.windGusts,
+          })}
           accentClassName="bg-[#7bcf92]"
           accentTextClassName="text-[#4b9f63]"
         />
         <DetailMetric
-          label="气压"
+          label={t("weatherPressure")}
           value={`${data.pressure} hPa`}
           icon={<Gauge className="h-4 w-4" />}
-          hint="海平面气压"
+          hint={t("weatherPressureHint")}
           accentClassName="bg-[#9c8ee8]"
           accentTextClassName="text-[#7467d8]"
         />
@@ -390,14 +405,14 @@ function WeatherDetailContent({
 
       <section className="mb-4 grid grid-cols-2 gap-3">
         <DetailMetric
-          label="日出"
+          label={t("weatherSunrise")}
           value={formatClockTime(data.sunrise)}
           icon={<Sunrise className="h-4 w-4" />}
           accentClassName="bg-[#f28b66]"
           accentTextClassName="text-[#cf6744]"
         />
         <DetailMetric
-          label="日落"
+          label={t("weatherSunset")}
           value={formatClockTime(data.sunset)}
           icon={<Sunset className="h-4 w-4" />}
           accentClassName="bg-[#7467d8]"
@@ -415,12 +430,14 @@ function WeatherDetailSidebar({
   isLoading,
   error,
 }: WeatherDetailSidebarProps) {
+  const { t } = useI18n();
+
   return (
     <Sidebar
       open={open}
-      title="天气详情"
+      title={t("weatherDetailsTitle")}
       onClose={onClose}
-      ariaLabel="关闭天气详情侧边栏"
+      ariaLabel={t("weatherDetailsClose")}
       widthClassName="w-125"
     >
       <WeatherDetailContent data={data} isLoading={isLoading} error={error} />

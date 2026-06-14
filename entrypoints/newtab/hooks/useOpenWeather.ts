@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNewtabStore } from "../store";
+import { resolveLanguage, translate, type Language } from "../i18n";
 
 const OPEN_METEO_API_URL = "https://api.open-meteo.com/v1/forecast";
 const OPEN_METEO_AIR_QUALITY_API_URL =
@@ -125,6 +126,10 @@ type WeatherCoordinates = {
   locationName?: string;
 };
 
+type WeatherRequest = WeatherCoordinates & {
+  language: Language;
+};
+
 type CachedWeather = {
   data: OpenWeatherData;
   cachedAt: number;
@@ -133,10 +138,10 @@ type CachedWeather = {
 const cachedWeatherByLocation = new Map<string, CachedWeather>();
 const weatherPromiseByLocation = new Map<string, Promise<OpenWeatherData>>();
 
-function getCurrentPosition() {
+function getCurrentPosition(language: Language) {
   return new Promise<GeolocationPosition>((resolve, reject) => {
     if (!navigator.geolocation) {
-      reject(new Error("当前浏览器不支持定位"));
+      reject(new Error(translate(language, "weatherGeolocationUnsupported")));
       return;
     }
 
@@ -148,40 +153,55 @@ function getCurrentPosition() {
   });
 }
 
-function getWeatherInfo(weatherCode?: number) {
+function getWeatherInfo(weatherCode: number | undefined, language: Language) {
   if (weatherCode === 0) {
-    return { condition: "晴", weatherType: "Clear" };
+    return { condition: translate(language, "weatherClear"), weatherType: "Clear" };
   }
 
   if (weatherCode === 1 || weatherCode === 2) {
-    return { condition: "少云", weatherType: "Clouds" };
+    return {
+      condition: translate(language, "weatherPartlyCloudy"),
+      weatherType: "Clouds",
+    };
   }
 
   if (weatherCode === 3) {
-    return { condition: "阴", weatherType: "Clouds" };
+    return {
+      condition: translate(language, "weatherOvercast"),
+      weatherType: "Clouds",
+    };
   }
 
   if ([45, 48].includes(weatherCode ?? -1)) {
-    return { condition: "雾", weatherType: "Fog" };
+    return { condition: translate(language, "weatherFog"), weatherType: "Fog" };
   }
 
   if ([51, 53, 55, 56, 57].includes(weatherCode ?? -1)) {
-    return { condition: "毛毛雨", weatherType: "Drizzle" };
+    return {
+      condition: translate(language, "weatherDrizzle"),
+      weatherType: "Drizzle",
+    };
   }
 
   if ([61, 63, 65, 66, 67, 80, 81, 82].includes(weatherCode ?? -1)) {
-    return { condition: "雨", weatherType: "Rain" };
+    return { condition: translate(language, "weatherRain"), weatherType: "Rain" };
   }
 
   if ([71, 73, 75, 77, 85, 86].includes(weatherCode ?? -1)) {
-    return { condition: "雪", weatherType: "Snow" };
+    return { condition: translate(language, "weatherSnow"), weatherType: "Snow" };
   }
 
   if ([95, 96, 99].includes(weatherCode ?? -1)) {
-    return { condition: "雷雨", weatherType: "Thunderstorm" };
+    return {
+      condition: translate(language, "weatherThunderstorm"),
+      weatherType: "Thunderstorm",
+    };
   }
 
-  return { condition: "未知天气", weatherType: "Clouds" };
+  return {
+    condition: translate(language, "weatherUnknownCondition"),
+    weatherType: "Clouds",
+  };
 }
 
 function roundNumber(value: number | undefined, fallback = 0) {
@@ -192,42 +212,43 @@ function roundOneDecimal(value: number | undefined, fallback = 0) {
   return Math.round((value ?? fallback) * 10) / 10;
 }
 
-function getAirQualityLevel(aqi?: number) {
+function getAirQualityLevel(aqi: number | undefined, language: Language) {
   if (aqi === undefined) {
-    return "未知";
+    return translate(language, "airQualityUnknown");
   }
 
   if (aqi <= 50) {
-    return "优";
+    return translate(language, "airQualityGood");
   }
 
   if (aqi <= 100) {
-    return "良";
+    return translate(language, "airQualityModerate");
   }
 
   if (aqi <= 150) {
-    return "轻度污染";
+    return translate(language, "airQualityUnhealthySensitive");
   }
 
   if (aqi <= 200) {
-    return "中度污染";
+    return translate(language, "airQualityUnhealthy");
   }
 
   if (aqi <= 300) {
-    return "重度污染";
+    return translate(language, "airQualityVeryUnhealthy");
   }
 
-  return "严重污染";
+  return translate(language, "airQualityHazardous");
 }
 
 function normalizeAirQuality(
   response: OpenMeteoAirQualityResponse | null,
+  language: Language,
 ): AirQualityData {
   const aqi = response?.current?.us_aqi;
 
   return {
     aqi: aqi === undefined ? null : roundNumber(aqi),
-    level: getAirQualityLevel(aqi),
+    level: getAirQualityLevel(aqi, language),
     pm25:
       response?.current?.pm2_5 === undefined
         ? null
@@ -243,11 +264,13 @@ function normalizeWeather(
   response: OpenMeteoResponse,
   airQualityResponse: OpenMeteoAirQualityResponse | null,
   coordinates: WeatherCoordinates,
+  language: Language,
 ): OpenWeatherData {
-  const weatherInfo = getWeatherInfo(response.current?.weather_code);
+  const weatherInfo = getWeatherInfo(response.current?.weather_code, language);
   const dailyForecast = (response.daily?.time ?? []).map((date, index) => {
     const dailyWeatherInfo = getWeatherInfo(
       response.daily?.weather_code?.[index],
+      language,
     );
 
     return {
@@ -271,6 +294,7 @@ function normalizeWeather(
   const hourlyForecast = (response.hourly?.time ?? []).map((time, index) => {
     const hourlyWeatherInfo = getWeatherInfo(
       response.hourly?.weather_code?.[index],
+      language,
     );
 
     return {
@@ -306,10 +330,10 @@ function normalizeWeather(
     sunrise: response.daily?.sunrise?.[0] ?? "",
     sunset: response.daily?.sunset?.[0] ?? "",
     uvIndex: roundOneDecimal(response.daily?.uv_index_max?.[0]),
-    airQuality: normalizeAirQuality(airQualityResponse),
+    airQuality: normalizeAirQuality(airQualityResponse, language),
     dailyForecast,
     hourlyForecast,
-    location: coordinates.locationName || "当前位置",
+    location: coordinates.locationName || translate(language, "weatherCurrentLocation"),
     latitude: coordinates.latitude,
     longitude: coordinates.longitude,
     updatedAt: new Date().toISOString(),
@@ -320,7 +344,8 @@ async function fetchOpenWeather({
   latitude,
   longitude,
   locationName,
-}: WeatherCoordinates) {
+  language,
+}: WeatherRequest) {
   const searchParams = new URLSearchParams({
     latitude: String(latitude),
     longitude: String(longitude),
@@ -351,9 +376,12 @@ async function fetchOpenWeather({
     const errorBody = (await response
       .json()
       .catch(() => null)) as OpenMeteoErrorResponse | null;
-    const message = errorBody?.reason ?? "天气数据获取失败";
+    const message =
+      errorBody?.reason ?? translate(language, "weatherFetchFailed");
 
-    throw new Error(`天气数据获取失败：${response.status} ${message}`);
+    throw new Error(
+      `${translate(language, "weatherFetchFailed")}: ${response.status} ${message}`,
+    );
   }
 
   const airQualityData =
@@ -369,6 +397,7 @@ async function fetchOpenWeather({
       longitude,
       locationName,
     },
+    language,
   );
 }
 
@@ -376,12 +405,13 @@ function getLocationCacheKey({
   latitude,
   longitude,
   locationName,
-}: WeatherCoordinates) {
-  return `${locationName ?? "auto"}:${latitude.toFixed(4)},${longitude.toFixed(4)}`;
+  language,
+}: WeatherRequest) {
+  return `${language}:${locationName ?? "auto"}:${latitude.toFixed(4)},${longitude.toFixed(4)}`;
 }
 
-function loadOpenWeather(coordinates: WeatherCoordinates) {
-  const cacheKey = getLocationCacheKey(coordinates);
+function loadOpenWeather(request: WeatherRequest) {
+  const cacheKey = getLocationCacheKey(request);
   const cachedWeather = cachedWeatherByLocation.get(cacheKey);
 
   if (cachedWeather) {
@@ -398,7 +428,7 @@ function loadOpenWeather(coordinates: WeatherCoordinates) {
     return cachedPromise;
   }
 
-  const weatherPromise = fetchOpenWeather(coordinates)
+  const weatherPromise = fetchOpenWeather(request)
     .then((weather) => {
       cachedWeatherByLocation.set(cacheKey, {
         data: weather,
@@ -417,6 +447,8 @@ function loadOpenWeather(coordinates: WeatherCoordinates) {
 }
 
 export function useOpenWeather(): UseOpenWeatherState {
+  const appLanguage = useNewtabStore((state) => state.config.language);
+  const language = resolveLanguage(appLanguage);
   const weatherLocationMode = useNewtabStore(
     (state) => state.config.weatherLocationMode,
   );
@@ -445,13 +477,13 @@ export function useOpenWeather(): UseOpenWeatherState {
             longitude: manualWeatherLocation.longitude,
             locationName: manualWeatherLocation.name,
           })
-        : getCurrentPosition().then((position) => ({
+        : getCurrentPosition(language).then((position) => ({
             latitude: position.coords.latitude,
             longitude: position.coords.longitude,
           }));
 
     coordinatesPromise
-      .then((coordinates) => loadOpenWeather(coordinates))
+      .then((coordinates) => loadOpenWeather({ ...coordinates, language }))
       .then((data) => {
         if (!isMounted) {
           return;
@@ -471,7 +503,10 @@ export function useOpenWeather(): UseOpenWeatherState {
         setState({
           data: null,
           isLoading: false,
-          error: error instanceof Error ? error.message : "天气数据获取失败",
+          error:
+            error instanceof Error
+              ? error.message
+              : translate(language, "weatherFetchFailed"),
         });
       });
 
@@ -482,6 +517,7 @@ export function useOpenWeather(): UseOpenWeatherState {
     manualWeatherLocation.latitude,
     manualWeatherLocation.longitude,
     manualWeatherLocation.name,
+    language,
     weatherLocationMode,
   ]);
 

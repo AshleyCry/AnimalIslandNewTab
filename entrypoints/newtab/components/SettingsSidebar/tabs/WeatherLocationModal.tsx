@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Button, Input, Modal } from "animal-island-ui";
 import { useNewtabStore } from "../../../store";
+import { useI18n } from "../../../i18n";
 
 type OpenMeteoLocation = {
   id: number;
@@ -21,6 +22,7 @@ type WeatherLocationModalProps = {
 };
 
 function WeatherLocationModal({ open, onClose }: WeatherLocationModalProps) {
+  const { language, t } = useI18n();
   const updateConfig = useNewtabStore((state) => state.updateConfig);
   const [locationKeyword, setLocationKeyword] = useState("");
   const [locationResults, setLocationResults] = useState<OpenMeteoLocation[]>(
@@ -33,7 +35,7 @@ function WeatherLocationModal({ open, onClose }: WeatherLocationModalProps) {
     const keyword = locationKeyword.trim();
 
     if (!keyword) {
-      setLocationSearchError("请输入地点关键词");
+      setLocationSearchError(t("weatherLocationSearchRequired"));
       setLocationResults([]);
       return;
     }
@@ -45,7 +47,7 @@ function WeatherLocationModal({ open, onClose }: WeatherLocationModalProps) {
       const searchParams = new URLSearchParams({
         name: keyword,
         count: "8",
-        language: "zh",
+        language,
         format: "json",
       });
       const response = await fetch(
@@ -53,17 +55,19 @@ function WeatherLocationModal({ open, onClose }: WeatherLocationModalProps) {
       );
 
       if (!response.ok) {
-        throw new Error("地点搜索失败");
+        throw new Error(t("weatherLocationSearchFailed"));
       }
 
       const data = (await response.json()) as OpenMeteoGeocodingResponse;
       const results = data.results ?? [];
 
       setLocationResults(results);
-      setLocationSearchError(results.length === 0 ? "没有找到匹配地点" : "");
+      setLocationSearchError(
+        results.length === 0 ? t("weatherLocationNoResults") : "",
+      );
     } catch {
       setLocationResults([]);
-      setLocationSearchError("地点搜索失败，请稍后再试");
+      setLocationSearchError(t("weatherLocationTryAgain"));
     } finally {
       setIsSearchingLocation(false);
     }
@@ -85,18 +89,18 @@ function WeatherLocationModal({ open, onClose }: WeatherLocationModalProps) {
   return (
     <Modal
       open={open}
-      title="设置天气位置"
+      title={t("weatherLocationTitle")}
       width={420}
       footer={null}
       onClose={onClose}
       typewriter={false}
     >
-      <div className="text-sm">搜索英文会更准</div>
+      <div className="text-sm">{t("weatherLocationTip")}</div>
       <div className="space-y-4 w-full">
         <div className="flex gap-2 items-center">
           <Input
             value={locationKeyword}
-            placeholder="输入城市或地区，有时英文更准"
+            placeholder={t("weatherLocationPlaceholder")}
             allowClear
             onChange={(event) => setLocationKeyword(event.target.value)}
             onClear={() => {
@@ -115,7 +119,7 @@ function WeatherLocationModal({ open, onClose }: WeatherLocationModalProps) {
             loading={isSearchingLocation}
             onClick={handleSearchLocation}
           >
-            搜索
+            {t("weatherLocationSearch")}
           </Button>
         </div>
 

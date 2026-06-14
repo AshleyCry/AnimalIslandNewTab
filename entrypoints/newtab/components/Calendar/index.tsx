@@ -1,20 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import CardWithTitle from "../CardWithTitle";
+import { useI18n, type Language } from "../../i18n";
 
-const weekdayFormatter = new Intl.DateTimeFormat("zh-CN", {
-  weekday: "long",
-});
-
-const dateFormatter = new Intl.DateTimeFormat("zh-CN", {
-  year: "numeric",
-  month: "long",
-  day: "numeric",
-});
-
-const lunarFormatter = new Intl.DateTimeFormat("zh-CN-u-ca-chinese", {
-  month: "long",
-  day: "numeric",
-});
+const dateLocales = {
+  zh: "zh-CN",
+  en: "en-US",
+  ja: "ja-JP",
+} as const;
 
 const lunarDays = [
   "",
@@ -50,16 +42,32 @@ const lunarDays = [
   "三十",
 ] as const;
 
-function formatLunarDate(date: Date) {
-  const parts = lunarFormatter.formatToParts(date);
-  const month = parts.find((part) => part.type === "month")?.value ?? "";
-  const day = Number(parts.find((part) => part.type === "day")?.value);
+function formatLunarDate(
+  date: Date,
+  locale: string,
+  language: Language,
+  prefix: string,
+) {
+  const lunarFormatter = new Intl.DateTimeFormat(`${locale}-u-ca-chinese`, {
+    month: "long",
+    day: "numeric",
+  });
 
-  return `农历 ${month}${lunarDays[day] ?? ""}`;
+  if (language === "zh" || language === "ja") {
+    const parts = lunarFormatter.formatToParts(date);
+    const month = parts.find((part) => part.type === "month")?.value ?? "";
+    const day = Number(parts.find((part) => part.type === "day")?.value);
+
+    return `${prefix} ${month}${lunarDays[day] ?? ""}`;
+  }
+
+  return `${prefix} ${lunarFormatter.format(date)}`;
 }
 
 function Calendar() {
+  const { language, t } = useI18n();
   const [now, setNow] = useState(() => new Date());
+  const locale = dateLocales[language];
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -72,18 +80,29 @@ function Calendar() {
   }, []);
 
   const calendar = useMemo(
-    () => ({
-      date: dateFormatter.format(now),
-      weekday: weekdayFormatter.format(now),
-      lunarDate: formatLunarDate(now),
-    }),
-    [now],
+    () => {
+      const weekdayFormatter = new Intl.DateTimeFormat(locale, {
+        weekday: "long",
+      });
+      const dateFormatter = new Intl.DateTimeFormat(locale, {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      });
+
+      return {
+        date: dateFormatter.format(now),
+        weekday: weekdayFormatter.format(now),
+        lunarDate: formatLunarDate(now, locale, language, t("lunarPrefix")),
+      };
+    },
+    [language, locale, now, t],
   );
 
   return (
     <CardWithTitle
       className="flex h-56 w-60 flex-col items-center justify-center gap-3 p-5 text-[#725d42] shadow-[0_8px_18px_rgba(114,93,66,0.22)]"
-      title="今天是"
+      title={t("calendarTitle")}
     >
       <div className="text-xl font-bold">{calendar.date}</div>
       <div className="text-5xl font-black tracking-widest text-[#3f8f46]">

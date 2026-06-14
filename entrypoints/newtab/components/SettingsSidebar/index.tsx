@@ -3,6 +3,7 @@ import { Tabs } from "animal-island-ui";
 import Sidebar from "../Sidebar";
 import SettingsTabPanel from "./tabs/SettingsTabPanel";
 import ConfigSyncTabPanel from "./tabs/ConfigSyncTabPanel";
+import { useI18n } from "../../i18n";
 
 type SettingsTab = "settings" | "sync";
 
@@ -19,6 +20,7 @@ function isSettingsTab(value: string): value is SettingsTab {
 }
 
 function SettingsSidebar({ open, onClose }: SettingsSidebarProps) {
+  const { t } = useI18n();
   const [activeTab, setActiveTab] = useState<SettingsTab>("settings");
 
   const handleTabChange = (key: string) => {
@@ -32,7 +34,7 @@ function SettingsSidebar({ open, onClose }: SettingsSidebarProps) {
   const tabItems = [
     {
       key: "settings",
-      label: "设置",
+      label: t("settingsTabSettings"),
       children: (
         <div className={TAB_PANEL_CLASS_NAME}>
           <SettingsTabPanel />
@@ -41,7 +43,7 @@ function SettingsSidebar({ open, onClose }: SettingsSidebarProps) {
     },
     {
       key: "sync",
-      label: "配置同步",
+      label: t("settingsTabSync"),
       children: (
         <div className={TAB_PANEL_CLASS_NAME}>
           <ConfigSyncTabPanel />
@@ -53,9 +55,9 @@ function SettingsSidebar({ open, onClose }: SettingsSidebarProps) {
   return (
     <Sidebar
       open={open}
-      title="设置"
+      title={t("settingsTitle")}
       onClose={onClose}
-      ariaLabel="关闭设置侧边栏"
+      ariaLabel={t("settingsCloseSidebar")}
     >
       <Tabs
         className=" bg-[#f4efe3]!"

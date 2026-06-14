@@ -9,9 +9,10 @@ export default defineConfig({
     base: mode === "github-pages" ? "/AnimalIslandNewTab/" : "/",
   }),
   manifest: {
-    name: "Animal Island New Tab",
-    description: "A cozy Animal Island-inspired new tab page.",
-    version: "1.0.5",
+    name: "__MSG_extName__",
+    description: "__MSG_extDescription__",
+    default_locale: "en",
+    version: "1.1.0",
     manifest_version: 3,
     permissions: ["geolocation", "search"],
     host_permissions: [

@@ -6,11 +6,12 @@ import {
   canUseBrowserDefaultSearch,
   getBrowserDefaultSearchApi,
 } from "../../utils/browserSearch";
+import { useI18n } from "../../i18n";
 import "./style.css";
 
 const BROWSER_DEFAULT_ENGINE = {
   id: "default",
-  name: "浏览器默认",
+  name: "Browser default",
 } as const;
 
 const URL_ENGINES = [
@@ -26,7 +27,7 @@ const URL_ENGINES = [
   },
   {
     id: "baidu" as const,
-    name: "百度",
+    name: "Baidu",
     url: "https://www.baidu.com/s?wd=",
   },
   {
@@ -43,6 +44,7 @@ function getEngines() {
 }
 
 export function SearchBar() {
+  const { t } = useI18n();
   const [query, setQuery] = useState("");
   const engineId = useNewtabStore((state) => state.config.searchEngine);
   const updateConfig = useNewtabStore((state) => state.updateConfig);
@@ -50,7 +52,10 @@ export function SearchBar() {
   const engines = getEngines();
   const engineOptions = engines.map((item) => ({
     key: item.id,
-    label: item.name,
+    label:
+      item.id === BROWSER_DEFAULT_ENGINE.id
+        ? t("searchBrowserDefault")
+        : item.name,
   }));
 
   const handleSearch = (e: React.FormEvent) => {
@@ -101,7 +106,7 @@ export function SearchBar() {
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="准备去哪座岛屿？..."
+          placeholder={t("searchPlaceholder")}
           className="min-w-0 flex-1 bg-transparent px-3 py-2 text-base font-bold text-[#6B5A49] outline-none placeholder:text-[#C5B7A3] sm:px-4 sm:text-lg max-[520px]:order-3 max-[520px]:basis-full"
         />
 

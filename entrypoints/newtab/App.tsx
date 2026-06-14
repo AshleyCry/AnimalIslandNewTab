@@ -17,6 +17,7 @@ import {
   CUSTOM_BACKGROUND_IMAGE_ID,
   getCustomBackgroundImage,
 } from "./customBackgroundImage";
+import { useI18n } from "./i18n";
 
 const GITHUB_REPOSITORY_URL = "https://github.com/AshleyCry/AnimalIslandNewTab";
 const CHROME_WEB_STORE_URL =
@@ -55,6 +56,7 @@ function getBackgroundDotColor(backgroundColor: string) {
 }
 
 function App() {
+  const { t } = useI18n();
   const config = useNewtabStore((state) => state.config);
   const backgroundCustomImageUpdatedAt = useNewtabStore(
     (state) => state.backgroundCustomImageUpdatedAt,
@@ -104,6 +106,10 @@ function App() {
     config.backgroundType,
   ]);
 
+  useEffect(() => {
+    document.title = t("appName");
+  }, [t]);
+
   return (
     <>
       <Cursor
@@ -134,7 +140,7 @@ function App() {
                 )
               }
             >
-              前往Chrome扩展商店安装!
+              {t("appInstallCta")}
             </Button>
           </div>
         ) : null}

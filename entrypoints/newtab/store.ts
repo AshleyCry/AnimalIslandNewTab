@@ -4,6 +4,7 @@ import { canUseBrowserDefaultSearch } from "./utils/browserSearch";
 export type ClockFormat = "12h" | "24h";
 export type WeatherLocationMode = "auto" | "manual";
 export type BackgroundType = "color" | "image";
+export type AppLanguage = "auto" | "zh" | "en" | "ja";
 
 export type BookmarkItem = {
   title: string;
@@ -25,6 +26,7 @@ export type SearchEngine =
   | "default";
 
 export type NewtabConfig = {
+  language: AppLanguage;
   backgroundType: BackgroundType;
   backgroundColor: string;
   backgroundPresetImage: string;
@@ -56,6 +58,7 @@ type NewtabStore = {
 };
 
 const CONFIG_STORAGE_KEY = "animal-cross-newtab-config";
+const APP_LANGUAGES: AppLanguage[] = ["auto", "zh", "en", "ja"];
 const SEARCH_ENGINES: SearchEngine[] = [
   "google",
   "bing",
@@ -65,6 +68,7 @@ const SEARCH_ENGINES: SearchEngine[] = [
 ];
 
 const DEFAULT_CONFIG: NewtabConfig = {
+  language: "auto",
   backgroundType: "color",
   backgroundColor: "#f8efbc",
   backgroundPresetImage: "0.jpg",
@@ -74,7 +78,7 @@ const DEFAULT_CONFIG: NewtabConfig = {
   enableWeather: true,
   weatherLocationMode: "auto",
   manualWeatherLocation: {
-    name: "上海",
+    name: "Shanghai",
     latitude: 31.2304,
     longitude: 121.4737,
   },
@@ -172,10 +176,17 @@ function normalizeSearchEngine(value: unknown): SearchEngine {
   return value as SearchEngine;
 }
 
+function normalizeLanguage(value: unknown): AppLanguage {
+  return APP_LANGUAGES.includes(value as AppLanguage)
+    ? (value as AppLanguage)
+    : DEFAULT_CONFIG.language;
+}
+
 function mergeConfig(config: Partial<NewtabConfig>): NewtabConfig {
   return {
     ...DEFAULT_CONFIG,
     ...config,
+    language: normalizeLanguage(config.language),
     searchEngine: normalizeSearchEngine(config.searchEngine),
     manualWeatherLocation: {
       ...DEFAULT_CONFIG.manualWeatherLocation,

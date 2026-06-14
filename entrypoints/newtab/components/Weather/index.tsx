@@ -1,26 +1,33 @@
 import { useState } from "react";
 import { Droplet } from "lucide-react";
 import { useOpenWeather } from "../../hooks/useOpenWeather";
+import { useI18n } from "../../i18n";
 import CardWithTitle from "../CardWithTitle";
 import WeatherDetailSidebar from "./WeatherDetailSidebar";
 import { getWeatherIcon, getWeatherIconColor } from "./weatherIcons";
 
-function getHumidityDescription(value: number) {
+function getHumidityDescription(
+  value: number,
+  t: ReturnType<typeof useI18n>["t"],
+) {
   if (value < 40) {
-    return "偏干";
+    return t("weatherDry");
   }
 
   if (value > 70) {
-    return "偏湿";
+    return t("weatherHumid");
   }
 
-  return "舒适";
+  return t("weatherComfortable");
 }
 
 function Weather() {
+  const { t, language } = useI18n();
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const { data, error, isLoading } = useOpenWeather();
-  const condition = isLoading ? "定位中..." : (data?.condition ?? "天气未知");
+  const condition = isLoading
+    ? t("weatherLocatingDots")
+    : (data?.condition ?? t("weatherUnknown"));
   const currentTemperature = data?.currentTemperature;
   const lowTemperature = data?.lowTemperature;
   const highTemperature = data?.highTemperature;
@@ -28,11 +35,11 @@ function Weather() {
   const humidityText =
     humidity === undefined
       ? isLoading
-        ? "定位中"
-        : "未知"
-      : getHumidityDescription(humidity);
+        ? t("weatherLocating")
+        : t("airQualityUnknown")
+      : getHumidityDescription(humidity, t);
   const location = error ?? data?.location ?? "";
-  const title = `${location}天气`;
+  const title = language === "en" ? "Weather" : t("weatherTitle", { location });
   const WeatherIcon = getWeatherIcon(data?.weatherType);
   const weatherIconColor = getWeatherIconColor(data?.weatherType);
 
@@ -41,7 +48,7 @@ function Weather() {
       <button
         type="button"
         className="block rotate-0 cursor-pointer border-0 bg-transparent p-0 text-left transition-transform duration-200 hover:scale-[1.03] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-[#59C19D]"
-        aria-label="打开天气详情"
+        aria-label={t("weatherOpenDetails")}
         onClick={() => setIsDetailOpen(true)}
       >
         <CardWithTitle
@@ -71,7 +78,7 @@ function Weather() {
           <div className="mx-auto flex w-fit items-center gap-2 rounded-full bg-[#eadfcb] px-3 py-1.5 text-base font-bold">
             <span className="flex items-center gap-1.5">
               <Droplet className="h-4 w-4 text-[#42a5f5]" fill="currentColor" />
-              湿度 {humidity ?? "--"}%
+              {t("weatherHumidity", { value: humidity ?? "--" })}
             </span>
             <span className="text-[#8a8578]">{humidityText}</span>
           </div>

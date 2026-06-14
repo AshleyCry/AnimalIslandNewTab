@@ -2,12 +2,14 @@ import { useRef, useState, type ChangeEvent } from "react";
 import { Button, Typewriter } from "animal-island-ui";
 import { Download, Upload } from "lucide-react";
 import { useNewtabStore, type NewtabConfig } from "../../../store";
+import { useI18n } from "../../../i18n";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function ConfigSyncTabPanel() {
+  const { t } = useI18n();
   const { config, setBigLoading } = useNewtabStore();
   const updateConfig = useNewtabStore((state) => state.updateConfig);
   const [syncMessage, setSyncMessage] = useState("");
@@ -25,7 +27,7 @@ function ConfigSyncTabPanel() {
       .slice(0, 10)}.json`;
     link.click();
     URL.revokeObjectURL(url);
-    setSyncMessage("配置已导出");
+    setSyncMessage(t("syncExported"));
   };
 
   const handleImportConfig = () => {
@@ -47,18 +49,18 @@ function ConfigSyncTabPanel() {
       const parsedConfig = JSON.parse(content) as unknown;
 
       if (!isRecord(parsedConfig)) {
-        setSyncMessage("导入失败：请选择有效的配置 JSON 文件");
+        setSyncMessage(t("syncInvalidJson"));
         return;
       }
 
       updateConfig(parsedConfig as Partial<NewtabConfig>);
-      setSyncMessage("配置已导入");
+      setSyncMessage(t("syncImported"));
       setBigLoading(true);
       setTimeout(() => {
         setBigLoading(false);
       }, 3000);
     } catch {
-      setSyncMessage("导入失败：JSON 文件解析失败");
+      setSyncMessage(t("syncParseFailed"));
     }
   };
 
@@ -78,7 +80,7 @@ function ConfigSyncTabPanel() {
           icon={<Download className="h-5 w-5" />}
           onClick={handleExportConfig}
         >
-          导出 JSON
+          {t("syncExportJson")}
         </Button>
         <Button
           block
@@ -86,7 +88,7 @@ function ConfigSyncTabPanel() {
           icon={<Upload className="h-5 w-5" />}
           onClick={handleImportConfig}
         >
-          导入配置
+          {t("syncImportConfig")}
         </Button>
       </div>
       {syncMessage ? (

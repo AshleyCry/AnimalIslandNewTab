@@ -3,6 +3,7 @@ import { Button, Input, Select, Switch, Tooltip } from "animal-island-ui";
 import { ImagePlus } from "lucide-react";
 import {
   useNewtabStore,
+  type AppLanguage,
   type BackgroundType,
   type ClockFormat,
   type WeatherLocationMode,
@@ -15,34 +16,27 @@ import {
   getCustomBackgroundImage,
   saveCustomBackgroundImage,
 } from "../../../customBackgroundImage";
-
-const clockFormatOptions = [
-  { key: "12h", label: "12 小时制" },
-  { key: "24h", label: "24 小时制" },
-];
-
-const weatherLocationModeOptions = [
-  { key: "manual", label: "手动位置" },
-  { key: "auto", label: "自动定位" },
-];
-
-const backgroundTypeOptions: { key: BackgroundType; label: string }[] = [
-  { key: "color", label: "纯色" },
-  { key: "image", label: "图片" },
-];
+import { getLanguageName, useI18n, type TranslationKey } from "../../../i18n";
 
 const COLLAPSED_BACKGROUND_PRESET_COUNT = 6;
 
 const backgroundColorPresets = [
-  { label: "阳光浅麦", value: "#f8efbc" },
-  { label: "奶油米杏", value: "#f7f3df" },
-  { label: "嫩叶浅绿", value: "#dceecf" },
-  { label: "薄荷晨雾", value: "#d8f0e5" },
-  { label: "湖水浅蓝", value: "#dceff3" },
-  { label: "樱花淡粉", value: "#f6dfe2" },
-  { label: "蘑菇浅褐", value: "#eadfcb" },
-  { label: "薰衣草雾", value: "#e8e0f0" },
-  { label: "蜜桃奶霜", value: "#f5e2d3" },
+  { labelKey: "colorSunlitWheat", value: "#f8efbc" },
+  { labelKey: "colorCreamAlmond", value: "#f7f3df" },
+  { labelKey: "colorTenderLeaf", value: "#dceecf" },
+  { labelKey: "colorMintMorning", value: "#d8f0e5" },
+  { labelKey: "colorLakeBlue", value: "#dceff3" },
+  { labelKey: "colorSakuraPink", value: "#f6dfe2" },
+  { labelKey: "colorMushroomTaupe", value: "#eadfcb" },
+  { labelKey: "colorLavenderMist", value: "#e8e0f0" },
+  { labelKey: "colorPeachCream", value: "#f5e2d3" },
+];
+
+const languageOptions: { key: AppLanguage; label: string }[] = [
+  { key: "auto", label: getLanguageName("auto") },
+  { key: "zh", label: getLanguageName("zh") },
+  { key: "en", label: getLanguageName("en") },
+  { key: "ja", label: getLanguageName("ja") },
 ];
 
 function isClockFormat(value: string): value is ClockFormat {
@@ -57,11 +51,16 @@ function isBackgroundType(value: string): value is BackgroundType {
   return value === "color" || value === "image";
 }
 
+function isAppLanguage(value: string): value is AppLanguage {
+  return value === "auto" || value === "zh" || value === "en" || value === "ja";
+}
+
 function isHexColor(value: string) {
   return /^#[0-9a-f]{6}$/i.test(value);
 }
 
 function SettingsTabPanel() {
+  const { t } = useI18n();
   const config = useNewtabStore((state) => state.config);
   const updateConfig = useNewtabStore((state) => state.updateConfig);
   const backgroundCustomImageUpdatedAt = useNewtabStore(
@@ -86,6 +85,26 @@ function SettingsTabPanel() {
     (preset) =>
       preset.value.toLowerCase() === currentBackgroundColor.toLowerCase(),
   );
+  const clockFormatOptions = [
+    { key: "12h", label: t("settingsClock12h") },
+    { key: "24h", label: t("settingsClock24h") },
+  ];
+  const weatherLocationModeOptions = [
+    { key: "manual", label: t("settingsWeatherLocationManual") },
+    { key: "auto", label: t("settingsWeatherLocationAuto") },
+  ];
+  const backgroundTypeOptions: { key: BackgroundType; label: string }[] = [
+    { key: "color", label: t("settingsBackgroundTypeColor") },
+    { key: "image", label: t("settingsBackgroundTypeImage") },
+  ];
+
+  const handleLanguageChange = (value: string) => {
+    if (!isAppLanguage(value)) {
+      return;
+    }
+
+    updateConfig({ language: value });
+  };
 
   const handleClockFormatChange = (value: string) => {
     if (!isClockFormat(value)) {
@@ -160,7 +179,9 @@ function SettingsTabPanel() {
   return (
     <div className="space-y-7">
       <div className="flex items-center justify-between gap-4">
-        <span className="text-sm font-black text-[#725d42]">显示日期</span>
+        <span className="text-sm font-black text-[#725d42]">
+          {t("settingsShowDate")}
+        </span>
         <Switch
           checked={config.enableDate}
           onChange={(checked) => updateConfig({ enableDate: checked })}
@@ -168,15 +189,30 @@ function SettingsTabPanel() {
       </div>
 
       <div className="flex items-center justify-between gap-4">
-        <span className="text-sm font-black text-[#725d42]">显示天气</span>
+        <span className="text-sm font-black text-[#725d42]">
+          {t("settingsShowWeather")}
+        </span>
         <Switch
           checked={config.enableWeather}
           onChange={(checked) => updateConfig({ enableWeather: checked })}
         />
       </div>
+      <div className="flex items-center justify-between gap-4">
+        <span className="text-sm font-black text-[#725d42]">
+          {t("settingsLanguage")}
+        </span>
+
+        <Select
+          options={languageOptions}
+          value={config.language}
+          onChange={handleLanguageChange}
+        />
+      </div>
 
       <label className="flex items-center justify-between gap-4">
-        <span className="text-sm font-black text-[#725d42]">时间制</span>
+        <span className="text-sm font-black text-[#725d42]">
+          {t("settingsClockFormat")}
+        </span>
 
         <Select
           options={clockFormatOptions}
@@ -186,7 +222,9 @@ function SettingsTabPanel() {
       </label>
 
       <label className="flex items-center justify-between gap-4">
-        <span className="text-sm font-black text-[#725d42]">背景类型</span>
+        <span className="text-sm font-black text-[#725d42]">
+          {t("settingsBackgroundType")}
+        </span>
 
         <Select
           options={backgroundTypeOptions}
@@ -198,20 +236,23 @@ function SettingsTabPanel() {
       {config.backgroundType === "color" ? (
         <div className="flex items-start justify-between gap-4">
           <span className="text-sm font-black text-[#725d42] mt-3">
-            背景颜色
+            {t("settingsBackgroundColor")}
           </span>
           <div className="flex max-w-50 flex-col items-end gap-3 bg-[#fff9] p-3 rounded-2xl">
             <div className="flex flex-wrap justify-between gap-2">
               {backgroundColorPresets.map((preset) => {
+                const presetLabel = t(preset.labelKey as TranslationKey);
                 const isSelected =
                   preset.value.toLowerCase() ===
                   currentBackgroundColor.toLowerCase();
 
                 return (
-                  <Tooltip key={preset.value} title={preset.label}>
+                  <Tooltip key={preset.value} title={presetLabel}>
                     <button
                       type="button"
-                      aria-label={`使用${preset.label}背景`}
+                      aria-label={t("settingsUseColorBackground", {
+                        label: presetLabel,
+                      })}
                       aria-pressed={isSelected}
                       className={[
                         "h-7 w-7 rounded-full border-3 transition-all",
@@ -230,7 +271,7 @@ function SettingsTabPanel() {
                   </Tooltip>
                 );
               })}
-              <Tooltip title="自定义">
+              <Tooltip title={t("settingsCustom")}>
                 <label
                   className={[
                     "relative flex h-7 w-7 cursor-pointer items-center justify-center overflow-hidden rounded-full border-3 transition-all",
@@ -246,7 +287,7 @@ function SettingsTabPanel() {
                   <span className="absolute inset-0 bg-[linear-gradient(135deg,transparent_0_42%,rgba(255,255,255,0.9)_42%_58%,transparent_58%)]" />
                   <input
                     type="color"
-                    aria-label="自定义背景颜色"
+                    aria-label={t("settingsCustomBackgroundColor")}
                     className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                     value={currentBackgroundColor}
                     onChange={(event) =>
@@ -275,7 +316,7 @@ function SettingsTabPanel() {
       {config.backgroundType === "image" ? (
         <div className="flex items-start justify-between gap-4">
           <span className="mt-3 text-sm font-black text-[#725d42]">
-            背景图片
+            {t("settingsBackgroundImage")}
           </span>
           <div className="flex max-w-62 flex-col gap-3 rounded-2xl bg-[#fff9] p-2">
             <div
@@ -291,7 +332,9 @@ function SettingsTabPanel() {
                   <button
                     key={preset.id}
                     type="button"
-                    aria-label={`使用预设背景图片 ${index + 1}`}
+                    aria-label={t("settingsUsePresetBackground", {
+                      index: index + 1,
+                    })}
                     aria-pressed={isSelected}
                     className={[
                       "h-10 w-15 overflow-hidden rounded-lg border-3 bg-[#f7f3df] transition-all",
@@ -331,19 +374,19 @@ function SettingsTabPanel() {
                     />
                     <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-0.5 bg-[#725d42]/75 py-0.5 text-[9px] font-black text-white">
                       <ImagePlus className="h-2.5 w-2.5" />
-                      自定义
+                      {t("settingsCustom")}
                     </span>
                   </>
                 ) : (
                   <span className="flex h-full w-full flex-col items-center justify-center gap-0.5 text-[10px] font-black text-[#8A7966]">
                     <ImagePlus className="h-4 w-4" />
-                    自定义
+                    {t("settingsCustom")}
                   </span>
                 )}
                 <input
                   type="file"
                   accept="image/*"
-                  aria-label="上传自定义背景图片"
+                  aria-label={t("settingsUploadCustomBackground")}
                   className="hidden"
                   onChange={handleCustomBackgroundUpload}
                 />
@@ -359,7 +402,9 @@ function SettingsTabPanel() {
                   )
                 }
               >
-                {isBackgroundPresetExpanded ? "收起" : "展开"}
+                {isBackgroundPresetExpanded
+                  ? t("settingsCollapse")
+                  : t("settingsExpand")}
               </Button>
             ) : null}
           </div>
@@ -369,7 +414,7 @@ function SettingsTabPanel() {
       <label className="flex items-center justify-between gap-4">
         <div className="flex flex-col">
           <span className="text-sm font-black text-[#725d42]">
-            天气定位模式
+            {t("settingsWeatherLocationMode")}
           </span>
         </div>
 
@@ -383,7 +428,7 @@ function SettingsTabPanel() {
       <div className="flex items-center justify-between gap-4">
         <div className="flex flex-col">
           <span className="text-sm font-black text-[#725d42]">
-            天气定位设置
+            {t("settingsWeatherLocation")}
           </span>
           <span className="text-xs text-[#8a7966]">
             {config.manualWeatherLocation.name}
@@ -394,21 +439,23 @@ function SettingsTabPanel() {
           disabled={isManualLocationDisabled}
           onClick={() => setIsLocationModalOpen(true)}
         >
-          设置
+          {t("settingsOpen")}
         </Button>
       </div>
 
       <div className="flex items-center justify-between gap-4">
         <div className="flex flex-col">
           <span className="text-sm font-black text-[#725d42]">
-            快捷方式设置
+            {t("settingsBookmarks")}
           </span>
           <span className="text-xs text-[#8a7966]">
-            {config.bookmarkItems.length} 个快捷方式
+            {t("settingsBookmarksCount", {
+              count: config.bookmarkItems.length,
+            })}
           </span>
         </div>
         <Button type="primary" onClick={() => setIsBookmarkSettingsOpen(true)}>
-          设置
+          {t("settingsOpen")}
         </Button>
       </div>
 

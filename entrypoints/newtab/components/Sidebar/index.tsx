@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Button, Footer } from "animal-island-ui";
 import { X } from "lucide-react";
+import { useI18n } from "../../i18n";
 
 type SidebarProps = {
   open: boolean;
@@ -24,14 +25,15 @@ function Sidebar({
   contentClassName,
   widthClassName = "w-115",
 }: SidebarProps) {
-  const readableTitle = typeof title === "string" ? title : "侧边栏";
+  const { t } = useI18n();
+  const readableTitle = typeof title === "string" ? title : t("sidebar");
 
   const sidebar = (
     <>
       {open ? (
         <button
           type="button"
-          aria-label={ariaLabel ?? `关闭${readableTitle}侧边栏`}
+          aria-label={ariaLabel ?? t("sidebarClose", { title: readableTitle })}
           className="fixed inset-0 z-40 bg-[#725d42]/20 backdrop-blur-[1px]"
           onClick={onClose}
         />

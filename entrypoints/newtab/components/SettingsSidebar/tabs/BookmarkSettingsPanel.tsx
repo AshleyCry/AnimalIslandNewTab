@@ -17,6 +17,7 @@ import { Button } from "animal-island-ui";
 import { GripVertical, Pencil, Plus, Trash2, ArrowLeft } from "lucide-react";
 import { useNewtabStore, type BookmarkItem } from "../../../store";
 import BookmarkEditorModal from "./BookmarkEditorModal";
+import { useI18n } from "../../../i18n";
 
 type SortableBookmarkItemProps = {
   id: string;
@@ -37,6 +38,7 @@ function SortableBookmarkItem({
   onDelete,
   onEdit,
 }: SortableBookmarkItemProps) {
+  const { t } = useI18n();
   const { attributes, listeners, setNodeRef, transform, transition } =
     useSortable({ id });
   const transformStyle = transform
@@ -55,7 +57,7 @@ function SortableBookmarkItem({
       <button
         type="button"
         className="cursor-grab text-[#8a7966] active:cursor-grabbing"
-        aria-label="拖动排序"
+        aria-label={t("bookmarkDragSort")}
         {...attributes}
         {...listeners}
       >
@@ -71,7 +73,7 @@ function SortableBookmarkItem({
         <button
           type="button"
           className="flex h-8 w-8 items-center justify-center rounded-full text-[#725d42] transition-colors hover:bg-[#f4efe3]"
-          aria-label="编辑快捷方式"
+          aria-label={t("bookmarkEdit")}
           onClick={onEdit}
         >
           <Pencil className="h-4 w-4" />
@@ -79,7 +81,7 @@ function SortableBookmarkItem({
         <button
           type="button"
           className="flex h-8 w-8 items-center justify-center rounded-full text-[#c45f4d] transition-colors hover:bg-[#f4efe3]"
-          aria-label="删除快捷方式"
+          aria-label={t("bookmarkDelete")}
           onClick={onDelete}
         >
           <Trash2 className="h-4 w-4" />
@@ -90,6 +92,7 @@ function SortableBookmarkItem({
 }
 
 function BookmarkSettingsPanel({ onBack }: { onBack: () => void }) {
+  const { t } = useI18n();
   const bookmarkItems = useNewtabStore((state) => state.config.bookmarkItems);
   const updateConfig = useNewtabStore((state) => state.updateConfig);
   const sensors = useSensors(useSensor(PointerSensor));
@@ -167,7 +170,7 @@ function BookmarkSettingsPanel({ onBack }: { onBack: () => void }) {
           size="small"
           onClick={onBack}
         >
-          返回
+          {t("bookmarkBack")}
         </Button>
         <Button
           type="primary"
@@ -175,7 +178,7 @@ function BookmarkSettingsPanel({ onBack }: { onBack: () => void }) {
           size="small"
           onClick={handleAdd}
         >
-          添加
+          {t("bookmarkAdd")}
         </Button>
       </div>
 
@@ -204,7 +207,7 @@ function BookmarkSettingsPanel({ onBack }: { onBack: () => void }) {
         </DndContext>
       ) : (
         <div className="rounded-2xl bg-white/70 p-4 text-center text-sm font-bold text-[#8a7966]">
-          暂无快捷方式
+          {t("bookmarkEmptyShortcuts")}
         </div>
       )}
 
