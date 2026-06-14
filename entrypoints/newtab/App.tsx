@@ -11,7 +11,7 @@ import GithubIcon from "../../assets/github.svg?react";
 import { SearchBar } from "./components/SearchBar";
 import { Bookmarks } from "./components/BookMark";
 import SettingsSidebar from "./components/SettingsSidebar";
-import { Settings } from "lucide-react";
+import { Settings, Store } from "lucide-react";
 import { getBackgroundPresetSrc } from "./backgroundPresets";
 import {
   CUSTOM_BACKGROUND_IMAGE_ID,
@@ -19,6 +19,9 @@ import {
 } from "./customBackgroundImage";
 
 const GITHUB_REPOSITORY_URL = "https://github.com/AshleyCry/AnimalIslandNewTab";
+const CHROME_WEB_STORE_URL =
+  "https://chromewebstore.google.com/detail/animal-island-new-tab/fbjccmnikphgnefincllnfhkjkcndjia";
+const IS_GITHUB_PAGES_BUILD = import.meta.env.MODE === "github-pages";
 const LIGHT_BACKGROUND_DOT_COLOR = "rgba(114, 93, 66, 0.22)";
 const DARK_BACKGROUND_DOT_COLOR = "rgba(255, 249, 218, 0.28)";
 
@@ -116,6 +119,25 @@ function App() {
           backgroundSize: isImageBackground ? "cover" : undefined,
         }}
       >
+        {IS_GITHUB_PAGES_BUILD ? (
+          <div className="fixed top-4 right-4 z-40 sm:top-8 sm:right-8">
+            <Button
+              type="primary"
+              size="large"
+              className="px-4! text-sm sm:text-base"
+              icon={<Store className="h-5 w-5 shrink-0" />}
+              onClick={() =>
+                window.open(
+                  CHROME_WEB_STORE_URL,
+                  "_blank",
+                  "noopener,noreferrer",
+                )
+              }
+            >
+              前往Chrome扩展商店安装!
+            </Button>
+          </div>
+        ) : null}
         <div
           className="pointer-events-none absolute inset-0 z-0 opacity-55"
           style={{

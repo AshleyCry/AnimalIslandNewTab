@@ -107,9 +107,6 @@ function DetailMetric({
           <div className="wrap-break-word text-2xl font-black text-[#5f432d]">
             {value}
           </div>
-          {hint ? (
-            <div className="text-xs font-bold text-[#9a8a76]">{hint}</div>
-          ) : null}
         </div>
         <span
           className={`flex h-12 w-12 items-center justify-center rounded-full ${accentClassName} text-white shadow-[0_3px_0_rgba(114,93,66,0.16)] [&>svg]:h-6 [&>svg]:w-6`}
@@ -117,6 +114,9 @@ function DetailMetric({
           {icon}
         </span>
       </div>
+      {hint ? (
+        <div className="text-xs font-bold text-[#9a8a76] mt-1">{hint}</div>
+      ) : null}
     </div>
   );
 }
@@ -337,12 +337,8 @@ function WeatherDetailContent({
 
       <section className="mb-4 grid grid-cols-2 gap-3">
         <DetailMetric
-          label="空气质量"
-          value={
-            data.airQuality.aqi === null
-              ? "--"
-              : `${data.airQuality.aqi} ${data.airQuality.level}`
-          }
+          label={`空气质量${data.airQuality.level ? ` ${data.airQuality.level}` : ""}`}
+          value={data.airQuality.aqi === null ? "--" : `${data.airQuality.aqi}`}
           icon={<Waves className="h-4 w-4" />}
           hint={`PM2.5 ${
             data.airQuality.pm25 ?? "--"

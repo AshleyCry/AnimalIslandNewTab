@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "wxt",
     "dev:firefox": "wxt -b firefox",
+    "dev:pages": "wxt --mode github-pages",
     "build": "wxt build",
     "build:firefox": "wxt build -b firefox",
     "build:pages": "wxt build --mode github-pages",
