@@ -169,8 +169,8 @@ export function TapeTitle({
           {/* 胶带上的细小划痕 */}
           <g className="tape-title__scratches">
             <path d="M78 14 l12 5" />
-            <path d="M92 65 l16 -4" />
-            <path d="M174 13 l9 4" />
+            {/* <path d="M92 65 l16 -4" /> */}
+            {/* <path d="M174 13 l9 4" /> */}
             <path d="M195 63 l13 -5" />
             <path d="M263 28 l12 3" />
             <path d="M24 41 l13 -2" />

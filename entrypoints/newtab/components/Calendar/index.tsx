@@ -79,25 +79,22 @@ function Calendar() {
     };
   }, []);
 
-  const calendar = useMemo(
-    () => {
-      const weekdayFormatter = new Intl.DateTimeFormat(locale, {
-        weekday: "long",
-      });
-      const dateFormatter = new Intl.DateTimeFormat(locale, {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      });
+  const calendar = useMemo(() => {
+    const weekdayFormatter = new Intl.DateTimeFormat(locale, {
+      weekday: "long",
+    });
+    const dateFormatter = new Intl.DateTimeFormat(locale, {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    });
 
-      return {
-        date: dateFormatter.format(now),
-        weekday: weekdayFormatter.format(now),
-        lunarDate: formatLunarDate(now, locale, language, t("lunarPrefix")),
-      };
-    },
-    [language, locale, now, t],
-  );
+    return {
+      date: dateFormatter.format(now),
+      weekday: weekdayFormatter.format(now),
+      lunarDate: formatLunarDate(now, locale, language, t("lunarPrefix")),
+    };
+  }, [language, locale, now, t]);
 
   return (
     <CardWithTitle
@@ -105,8 +102,14 @@ function Calendar() {
       title={t("calendarTitle")}
     >
       <div className="text-xl font-bold">{calendar.date}</div>
-      <div className="text-5xl font-black tracking-widest text-[#3f8f46]">
+      <div
+        className={[
+          "font-black tracking-widest text-[#3f8f46]",
+          language === "en" ? "text-3xl" : "text-5xl",
+        ].join(" ")}
+      >
         {calendar.weekday}
+        {/* Wednesday */}
       </div>
       <div className="flex w-fit items-center gap-3 rounded-full bg-[#eadfcb] px-4 py-2 text-base font-semibold">
         {calendar.lunarDate}

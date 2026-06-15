@@ -1,5 +1,7 @@
 # Animal Island New Tab
 
+简体中文 | <a href="./README.en.md">English</a>
+
 一个基于 WXT、React 和 animal-island-ui 开发的动物森友会风格浏览器新标签页插件。
 
 chrome 插件地址：https://chromewebstore.google.com/detail/animal-island-new-tab/fbjccmnikphgnefincllnfhkjkcndjia
@@ -9,6 +11,7 @@ chrome 插件地址：https://chromewebstore.google.com/detail/animal-island-new
 ## 功能
 
 - 新标签页替换：打开浏览器新标签页时展示自定义页面。
+- 多语言支持：目前支持中文、英文和日语。
 - 时间组件：支持 12 小时制和 24 小时制。
 - 日期组件：展示当前年月日、星期和农历日期。
 - 天气组件：基于 Open-Meteo 获取天气、温度、湿度、定位和空气质量信息。
