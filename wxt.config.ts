@@ -2,12 +2,77 @@ import { defineConfig } from "wxt";
 import tailwindcss from "@tailwindcss/vite";
 import svgr from "vite-plugin-svgr";
 
+const newtabChunkOptions = {
+  chunkFileNames: "chunks/[name]-[hash].js",
+  codeSplitting: {
+    groups: [
+      {
+        name: "react-vendor",
+        test: /node_modules[\\/](?:\.pnpm[\\/])?(?:react|react-dom|scheduler)/,
+        priority: 50,
+      },
+      {
+        name: "animal-island-ui",
+        test: /node_modules[\\/](?:\.pnpm[\\/])?animal-island-ui/,
+        priority: 40,
+      },
+      {
+        name: "icons",
+        test: /node_modules[\\/](?:\.pnpm[\\/])?lucide-react/,
+        priority: 30,
+      },
+      {
+        name: "dnd",
+        test: /node_modules[\\/](?:\.pnpm[\\/])?@dnd-kit/,
+        priority: 30,
+      },
+      {
+        name: "utils",
+        test: /node_modules[\\/](?:\.pnpm[\\/])?(?:dayjs|zustand)/,
+        priority: 20,
+      },
+      {
+        name: "vendor",
+        test: /node_modules/,
+        priority: 10,
+      },
+    ],
+  },
+} as const;
+
 // See https://wxt.dev/api/config.html
 export default defineConfig({
   vite: ({ mode }) => ({
     plugins: [tailwindcss(), svgr()],
     base: mode === "github-pages" ? "/AnimalIslandNewTab/" : "/",
   }),
+  hooks: {
+    "vite:build:extendConfig": (entrypoints, viteConfig) => {
+      if (!entrypoints.some((entrypoint) => entrypoint.name === "newtab")) {
+        return;
+      }
+
+      const existingRolldownOptions =
+        viteConfig.build?.rolldownOptions as Record<string, unknown> | undefined;
+      const existingOutput =
+        existingRolldownOptions?.output &&
+        !Array.isArray(existingRolldownOptions.output)
+          ? (existingRolldownOptions.output as Record<string, unknown>)
+          : {};
+
+      viteConfig.build = ({
+        ...viteConfig.build,
+        chunkSizeWarningLimit: 4500,
+        rolldownOptions: {
+          ...existingRolldownOptions,
+          output: {
+            ...existingOutput,
+            ...newtabChunkOptions,
+          },
+        },
+      } as unknown) as typeof viteConfig.build;
+    },
+  },
   manifest: {
     name: "__MSG_extName__",
     description: "__MSG_extDescription__",
