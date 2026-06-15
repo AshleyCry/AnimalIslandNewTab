@@ -22,8 +22,6 @@ const browserLanguageMap: Record<string, Language> = {
 
 const translations = {
   zh: {
-    appName: "动森新标签页",
-    appDescription: "一个温暖舒适的动森风格新标签页。",
     appInstallCta: "前往 Chrome 扩展商店安装!",
     searchBrowserDefault: "默认",
     searchPlaceholder: "准备去哪座岛屿?...",
@@ -162,8 +160,6 @@ const translations = {
     sidebarClose: "关闭{title}侧边栏",
   },
   en: {
-    appName: "Animal Island New Tab",
-    appDescription: "A cozy Animal Island-inspired new tab page.",
     appInstallCta: "Install from Chrome Web Store",
     searchBrowserDefault: "Default",
     searchPlaceholder: "Which island are we visiting?...",
@@ -303,8 +299,6 @@ const translations = {
     sidebarClose: "Close {title} sidebar",
   },
   ja: {
-    appName: "どうぶつ島 新しいタブ",
-    appDescription: "どうぶつ島に着想を得た、ほっとする新しいタブページ。",
     appInstallCta: "Chrome ウェブストアでインストール",
     searchBrowserDefault: "ブラウザ既定",
     searchPlaceholder: "どの島へ行く?...",

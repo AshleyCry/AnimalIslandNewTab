@@ -106,10 +106,6 @@ function App() {
     config.backgroundType,
   ]);
 
-  useEffect(() => {
-    document.title = t("appName");
-  }, [t]);
-
   return (
     <>
       <Cursor

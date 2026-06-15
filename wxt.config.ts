@@ -74,7 +74,7 @@ export default defineConfig({
     },
   },
   manifest: {
-    name: "__MSG_extName__",
+    name: "Animal Island New Tab",
     description: "__MSG_extDescription__",
     default_locale: "en",
     version: "1.1.0",
