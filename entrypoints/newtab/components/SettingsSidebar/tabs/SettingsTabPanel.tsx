@@ -60,7 +60,7 @@ function isHexColor(value: string) {
 }
 
 function SettingsTabPanel() {
-  const { t } = useI18n();
+  const { language, t } = useI18n();
   const config = useNewtabStore((state) => state.config);
   const updateConfig = useNewtabStore((state) => state.updateConfig);
   const backgroundCustomImageUpdatedAt = useNewtabStore(
@@ -198,9 +198,14 @@ function SettingsTabPanel() {
         />
       </div>
       <div className="flex items-center justify-between gap-4">
-        <span className="text-sm font-black text-[#725d42]">
-          {t("settingsShowSearchSuggestions")}
-        </span>
+        <div className="flex flex-col">
+          <span className="text-sm font-black text-[#725d42]">
+            {t("settingsShowSearchSuggestions")}
+          </span>
+          {language === "zh" ? (
+            <span className="text-xs text-[#8a7966]">需科学上网</span>
+          ) : null}
+        </div>
         <Switch
           checked={config.enableSearchSuggestions}
           onChange={(checked) =>

@@ -1,6 +1,6 @@
 const SUGGESTION_ENDPOINT =
-  "https://suggestion.baidu.com/su?action=opensearch&ie=utf-8&wd=";
-// "https://suggestqueries.google.com/complete/search?client=chrome&q=";
+  // "https://suggestion.baidu.com/su?action=opensearch&ie=utf-8&wd=";
+  "https://suggestqueries.google.com/complete/search?client=chrome&q=";
 
 function parseSuggestions(payload: unknown) {
   if (!Array.isArray(payload) || !Array.isArray(payload[1])) {
