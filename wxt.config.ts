@@ -52,15 +52,16 @@ export default defineConfig({
         return;
       }
 
-      const existingRolldownOptions =
-        viteConfig.build?.rolldownOptions as Record<string, unknown> | undefined;
+      const existingRolldownOptions = viteConfig.build?.rolldownOptions as
+        | Record<string, unknown>
+        | undefined;
       const existingOutput =
         existingRolldownOptions?.output &&
         !Array.isArray(existingRolldownOptions.output)
           ? (existingRolldownOptions.output as Record<string, unknown>)
           : {};
 
-      viteConfig.build = ({
+      viteConfig.build = {
         ...viteConfig.build,
         chunkSizeWarningLimit: 4500,
         rolldownOptions: {
@@ -70,14 +71,14 @@ export default defineConfig({
             ...newtabChunkOptions,
           },
         },
-      } as unknown) as typeof viteConfig.build;
+      } as unknown as typeof viteConfig.build;
     },
   },
   manifest: {
     name: "Animal Island New Tab",
     description: "__MSG_extDescription__",
     default_locale: "en",
-    version: "1.1.0",
+    version: "1.1.1",
     manifest_version: 3,
     permissions: ["geolocation", "search"],
     host_permissions: [
