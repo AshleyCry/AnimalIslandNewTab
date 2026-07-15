@@ -199,6 +199,17 @@ function SettingsTabPanel() {
       </div>
       <div className="flex items-center justify-between gap-4">
         <span className="text-sm font-black text-[#725d42]">
+          {t("settingsShowSearchSuggestions")}
+        </span>
+        <Switch
+          checked={config.enableSearchSuggestions}
+          onChange={(checked) =>
+            updateConfig({ enableSearchSuggestions: checked })
+          }
+        />
+      </div>
+      <div className="flex items-center justify-between gap-4">
+        <span className="text-sm font-black text-[#725d42]">
           {t("settingsLanguage")}
         </span>
 
@@ -232,6 +243,20 @@ function SettingsTabPanel() {
           onChange={handleBackgroundTypeChange}
         />
       </label>
+
+      {config.backgroundType === "color" ? (
+        <div className="flex items-center justify-between gap-4">
+          <span className="text-sm font-black text-[#725d42]">
+            {t("settingsEnableBackgroundDots")}
+          </span>
+          <Switch
+            checked={config.enableBackgroundDots}
+            onChange={(checked) =>
+              updateConfig({ enableBackgroundDots: checked })
+            }
+          />
+        </div>
+      ) : null}
 
       {config.backgroundType === "color" ? (
         <div className="flex items-start justify-between gap-4">

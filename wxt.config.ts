@@ -87,6 +87,7 @@ export default defineConfig({
       "https://favicon.im/*",
       "https://icons.duckduckgo.com/*",
       "https://www.google.com/*",
+      "https://suggestion.baidu.com/*",
     ],
     chrome_url_overrides: {
       newtab: "newtab.html",

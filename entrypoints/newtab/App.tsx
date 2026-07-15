@@ -140,14 +140,15 @@ function App() {
             </Button>
           </div>
         ) : null}
-        <div
-          className="pointer-events-none absolute inset-0 z-0 opacity-55"
-          style={{
-            backgroundImage: `radial-gradient(circle, ${backgroundDotColor} 2px, transparent 2.5px)`,
-            backgroundSize: "44px 44px",
-            display: isImageBackground ? "none" : "block",
-          }}
-        />
+        {config.backgroundType === "color" && config.enableBackgroundDots ? (
+          <div
+            className="pointer-events-none absolute inset-0 z-0 opacity-55"
+            style={{
+              backgroundImage: `radial-gradient(circle, ${backgroundDotColor} 2px, transparent 2.5px)`,
+              backgroundSize: "44px 44px",
+            }}
+          />
+        ) : null}
         <Typewriter>
           <div className="absolute top-4 left-4 z-10 flex items-center gap-2 text-lg font-black text-[#59C19D] opacity-80 sm:top-8 sm:left-8 sm:text-xl [@media(max-height:840px)]:hidden">
             <LeafIcon width={32} height={32} className="fill-[#59C19D]" />

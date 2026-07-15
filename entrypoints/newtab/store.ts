@@ -30,6 +30,7 @@ export type NewtabConfig = {
   backgroundType: BackgroundType;
   backgroundColor: string;
   backgroundPresetImage: string;
+  enableBackgroundDots: boolean;
   enableClock: boolean;
   clockFormat: ClockFormat;
   enableDate: boolean;
@@ -72,6 +73,7 @@ const DEFAULT_CONFIG: NewtabConfig = {
   backgroundType: "color",
   backgroundColor: "#f8efbc",
   backgroundPresetImage: "0.jpg",
+  enableBackgroundDots: true,
   enableClock: true,
   clockFormat: "12h",
   enableDate: true,
