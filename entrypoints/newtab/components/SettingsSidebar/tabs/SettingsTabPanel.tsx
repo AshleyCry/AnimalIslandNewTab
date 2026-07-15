@@ -202,7 +202,12 @@ function SettingsTabPanel() {
           <span className="text-sm font-black text-[#725d42]">
             {t("settingsShowSearchSuggestions")}
           </span>
-          {language === "zh" ? (
+          {import.meta.env.MODE === "github-pages" ? (
+            <span className="text-xs text-[#8a7966]">
+              {t("settingsSearchSuggestionsExtensionOnly")}
+            </span>
+          ) : null}
+          {import.meta.env.MODE !== "github-pages" && language === "zh" ? (
             <span className="text-xs text-[#8a7966]">需科学上网</span>
           ) : null}
         </div>
