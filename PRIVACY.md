@@ -14,7 +14,7 @@ The extension stores your configuration locally in your browser, including:
 - Clock format
 - Date and weather display preferences
 - Selected search engine
-- Custom shortcut names, URLs, and colors
+- Custom shortcut names, URLs, colors and uploaded icons
 - Weather location settings
 
 This information is stored using browser local storage and remains on your device.
@@ -42,9 +42,17 @@ Animal Island New Tab does not read, collect, or transmit your browsing history.
 
 When you use the search bar, your query is sent directly to the search engine you selected, such as Google, Bing, Baidu, or DuckDuckGo. The extension does not store or process your search queries.
 
+## Shortcut Icons
+
+Uploaded icons are resized on your device and included in configuration exports. Shortcuts with uploaded or built-in icons require no icon lookup.
+
+For other shortcuts, the extension may send the hostname to favicon.im, Google S2 or DuckDuckGo and request icon files from the destination site. Icon requests omit credentials, shortcut titles, URL paths and query strings from your saved link. IP addresses, single-label names, common internal suffixes and nonstandard ports are excluded. For private sites using public domain names, set a custom icon before saving to prevent lookups.
+
+The browser stores retrieved icons and retry times in IndexedDB. Aggregate icon provider performance statistics are kept locally and are not included in exports.
+
 ## Data Sharing
 
-Animal Island New Tab does not sell, rent, or share user data with third parties.
+Animal Island New Tab does not sell or rent your data.
 
 Weather-related requests are sent to Open-Meteo only when needed to provide the weather feature.
 

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type WheelEvent } from "react";
 import { ChevronLeft, ChevronRight, ExternalLink } from "lucide-react";
 import { useNewtabStore } from "../../store";
-import { useBookmarkFavicon } from "./useBookmarkFavicon";
+import { BookmarkIcon } from "./BookmarkIcon";
 import { useI18n } from "../../i18n";
 
 const PAGE_SIZE = 8;
@@ -10,27 +10,11 @@ const TOUCHPAD_HORIZONTAL_THRESHOLD = 20;
 const MOUSE_WHEEL_THRESHOLD = 80;
 const WHEEL_AXIS_NOISE_THRESHOLD = 1;
 const WHEEL_COOLDOWN = 450;
-const DEFAULT_BOOKMARK_BACKGROUND = "#FDF4E6";
+const DEFAULT_BOOKMARK_BACKGROUND = "#fdf8e4";
 type PageDirection = "next" | "previous";
 
 function clampPage(page: number, pageCount: number) {
   return Math.min(Math.max(page, 0), pageCount - 1);
-}
-
-function BookmarkFavicon({ url }: { url: string }) {
-  const faviconUrl = useBookmarkFavicon(url);
-
-  if (!faviconUrl) {
-    return <ExternalLink className="h-9 w-9 text-[#8A7966]" />;
-  }
-
-  return (
-    <img
-      alt=""
-      className="h-9 w-9 rounded-lg object-contain"
-      src={faviconUrl}
-    />
-  );
 }
 
 export function Bookmarks() {
@@ -138,7 +122,7 @@ export function Bookmarks() {
 
   return (
     <div
-      className="relative mt-5 w-full max-w-3xl sm:mt-8 min-h-66 sm:min-h-0"
+      className="bookmarks relative mt-5 w-full max-w-md min-h-66 sm:mt-8 min-[53rem]:max-w-[min(50rem,100%-2rem)] min-[53rem]:min-h-0"
       onTouchEnd={handleTouchEnd}
       onTouchStart={handleTouchStart}
       onWheel={handleWheel}
@@ -150,9 +134,9 @@ export function Bookmarks() {
             aria-label={t("bookmarksPreviousPage")}
             disabled={!canGoPrevious}
             className={[
-              "absolute left-0 top-1/2 sm:top-11 z-10 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-3 border-white bg-[#FDF4E6] text-[#8A7966] shadow-[0_4px_0_#bdaea0] transition-all sm:-translate-x-full",
+              "absolute left-0 top-1/2 min-[53rem]:top-11 z-10 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-3 border-white bg-[#FDF4E6] text-[#8A7966] shadow-[0_4px_0_#bdaea0] transition-all min-[53rem]:-translate-x-full",
               canGoPrevious
-                ? "hover:-translate-y-[calc(50%+2px)] hover:bg-[#59C19D] hover:text-white active:translate-y-[calc(-50%+2px)] active:shadow-[0_2px_0_#bdaea0]"
+                ? "hover:-translate-y-[calc(50%+2px)] hover:bg-[var(--action-green)] hover:text-white active:translate-y-[calc(-50%+2px)] active:shadow-[0_2px_0_#bdaea0]"
                 : "cursor-not-allowed opacity-45 shadow-[0_2px_0_#d7cbbf]",
             ].join(" ")}
             onClick={goToPreviousPage}
@@ -164,9 +148,9 @@ export function Bookmarks() {
             aria-label={t("bookmarksNextPage")}
             disabled={!canGoNext}
             className={[
-              "absolute right-0 top-1/2 sm:top-11 z-10 flex h-8 w-8 translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-3 border-white bg-[#FDF4E6] text-[#8A7966] shadow-[0_4px_0_#bdaea0] transition-all sm:translate-x-full",
+              "absolute right-0 top-1/2 min-[53rem]:top-11 z-10 flex h-8 w-8 translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-3 border-white bg-[#FDF4E6] text-[#8A7966] shadow-[0_4px_0_#bdaea0] transition-all min-[53rem]:translate-x-full",
               canGoNext
-                ? "hover:-translate-y-[calc(50%+2px)] hover:bg-[#59C19D] hover:text-white active:translate-y-[calc(-50%+2px)] active:shadow-[0_2px_0_#bdaea0]"
+                ? "hover:-translate-y-[calc(50%+2px)] hover:bg-[var(--action-green)] hover:text-white active:translate-y-[calc(-50%+2px)] active:shadow-[0_2px_0_#bdaea0]"
                 : "cursor-not-allowed opacity-45 shadow-[0_2px_0_#d7cbbf]",
             ].join(" ")}
             onClick={goToNextPage}
@@ -178,30 +162,33 @@ export function Bookmarks() {
       <div
         key={pageIndex}
         className={[
-          "grid grid-cols-2 gap-6 px-2 min-[420px]:grid-cols-4 sm:grid-cols-8 sm:px-6",
+          "grid grid-cols-4 gap-y-6 px-2 min-[53rem]:grid-cols-8 min-[53rem]:px-0",
           pageDirection === "next"
             ? "animate-[bookmark-slide-next_260ms_ease-out]"
             : "animate-[bookmark-slide-previous_260ms_ease-out]",
         ].join(" ")}
       >
-        {currentPageItems.map((bookmarkItem) => (
+        {currentPageItems.map((bookmarkItem, index) => (
           <a
-            key={`${bookmarkItem.url}-${bookmarkItem.title}`}
+            key={`${index}-${bookmarkItem.url}-${bookmarkItem.title}`}
             href={bookmarkItem.url}
-            className="group flex flex-col items-center gap-2"
+            className="bookmark flex min-w-0 flex-col items-center gap-2.5"
             rel="noreferrer"
           >
             <div
-              className="mb-1 flex h-16 w-16 items-center justify-center rounded-3xl border-4 border-white shadow-[0_6px_0_#bdaea0] transition-all group-hover:-translate-y-2 group-hover:scale-105 sm:h-20 sm:w-20 sm:rounded-[28px]"
+              className="bookmark-icon grid size-16 place-items-center rounded-[37.5%] border-3 border-white bg-[#fdf8e4] shadow-[0_4px_0_#ddcaab] max-[350px]:size-14 min-[53rem]:size-20"
               style={{
                 backgroundColor:
-                  bookmarkItem.backgroundColor ?? DEFAULT_BOOKMARK_BACKGROUND,
+                  String(bookmarkItem.backgroundColor).toLowerCase() ===
+                  DEFAULT_BOOKMARK_BACKGROUND
+                    ? undefined
+                    : bookmarkItem.backgroundColor,
               }}
             >
-              <BookmarkFavicon url={bookmarkItem.url} />
+              <BookmarkIcon item={bookmarkItem} />
             </div>
             <div
-              className="w-20 truncate text-center rounded-full bg-[#fff9da] px-3 py-1 text-sm font-bold text-[#8A7966] shadow-sm backdrop-blur-sm"
+              className="bookmark-title max-w-[calc(100%-4px)] truncate px-1 py-1 text-xs font-black text-[#694d34] max-[440px]:text-[0.6875rem] max-[440px]:tracking-tight min-[53rem]:text-[0.8125rem]"
               title={bookmarkItem.title}
             >
               {bookmarkItem.title}
@@ -209,26 +196,20 @@ export function Bookmarks() {
           </a>
         ))}
         {bookmarkItems.length === 0 ? (
-          <div className="col-span-2 flex flex-col items-center justify-center gap-2 rounded-[28px] border-4 border-dashed border-[#E5D9B4] bg-white/50 px-6 py-8 text-center text-[#8A7966] min-[420px]:col-span-4 sm:col-span-8">
+          <div className="col-span-full flex flex-col items-center justify-center gap-2 rounded-[28px] border-4 border-dashed border-[#E5D9B4] bg-white/50 px-6 py-8 text-center text-[#8A7966]">
             <ExternalLink className="h-8 w-8" />
             <span className="font-bold">{t("bookmarksEmpty")}</span>
           </div>
         ) : null}
       </div>
       {pageCount > 1 ? (
-        <div className="mt-5 flex justify-center gap-2">
+        <div className="page-dots">
           {Array.from({ length: pageCount }, (_, index) => (
             <button
               key={index}
               type="button"
               aria-label={t("bookmarksGoToPage", { page: index + 1 })}
               aria-current={index === pageIndex ? "page" : undefined}
-              className={[
-                "h-3 w-3 rounded-full transition-all",
-                index === pageIndex
-                  ? "scale-110 bg-[#59C19D]"
-                  : "bg-[#D9CBB0] hover:bg-[#8A7966]",
-              ].join(" ")}
               onClick={() => goToPage(index)}
             />
           ))}

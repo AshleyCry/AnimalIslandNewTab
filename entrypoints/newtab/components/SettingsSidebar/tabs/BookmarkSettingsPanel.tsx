@@ -113,6 +113,12 @@ function BookmarkSettingsPanel({ onBack }: { onBack: () => void }) {
   const { t } = useI18n();
   const bookmarkItems = useNewtabStore((state) => state.config.bookmarkItems);
   const updateConfig = useNewtabStore((state) => state.updateConfig);
+  const [storageError, setStorageError] = useState(false);
+  const saveList = (items: BookmarkItem[]) => {
+    const saved = updateConfig({ bookmarkItems: items });
+    setStorageError(!saved);
+    return saved;
+  };
   const sensors = useSensors(useSensor(PointerSensor));
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
 
@@ -141,9 +147,7 @@ function BookmarkSettingsPanel({ onBack }: { onBack: () => void }) {
       return;
     }
 
-    updateConfig({
-      bookmarkItems: arrayMove(bookmarkItems, oldIndex, newIndex),
-    });
+    saveList(arrayMove(bookmarkItems, oldIndex, newIndex));
   };
 
   const handleAdd = () => {
@@ -155,11 +159,7 @@ function BookmarkSettingsPanel({ onBack }: { onBack: () => void }) {
   };
 
   const handleDelete = (index: number) => {
-    updateConfig({
-      bookmarkItems: bookmarkItems.filter(
-        (_, itemIndex) => itemIndex !== index,
-      ),
-    });
+    saveList(bookmarkItems.filter((_, itemIndex) => itemIndex !== index));
   };
 
   const handleCloseEditor = () => {
@@ -175,8 +175,9 @@ function BookmarkSettingsPanel({ onBack }: { onBack: () => void }) {
       nextBookmarkItems[editingIndex] = bookmarkItem;
     }
 
-    updateConfig({ bookmarkItems: nextBookmarkItems });
+    if (!saveList(nextBookmarkItems)) return false;
     handleCloseEditor();
+    return true;
   };
 
   return (
@@ -188,6 +189,11 @@ function BookmarkSettingsPanel({ onBack }: { onBack: () => void }) {
         </SettingsActionButton>
       </div>
 
+      {storageError && !isEditorOpen && (
+        <p role="alert" className="mb-2 text-[#ae513a]">
+          {t("configStorageError")}
+        </p>
+      )}
       {bookmarkItems.length > 0 ? (
         <DndContext
           sensors={sensors}

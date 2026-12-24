@@ -1,10 +1,120 @@
-.search-engine-select {
-  width: calc(130px * var(--large-screen-scale, 1));
-  min-width: calc(112px * var(--large-screen-scale, 1));
-  flex: none;
+.island-search {
+  z-index: 30;
+  color: #695138;
+  position: relative;
+  width: min(40rem, 100%);
 }
-
-.search-engine-select > [class^="animal-wrapper-"] {
-  width: 100%;
+.island-search form {
+  display: flex;
+  align-items: center;
+  padding: 0.5rem;
+  background: #fffdf2;
+  border-radius: 4rem;
+  box-shadow:
+    0 0.32rem #eadfc2,
+    0 0.6rem 1.25rem #12616338;
+  transition: box-shadow 0.2s;
+}
+.island-search form:focus-within {
+  box-shadow:
+    0 0.32rem #55bba2,
+    0 0.6rem 1.25rem #12616338;
+}
+.search-engine-select {
+  position: relative;
+  border-right: 2px dashed #d7cdb5;
+  display: flex;
+}
+.search-engine-select > div {
   min-width: 0;
+}
+.engine-icon {
+  position: absolute;
+  top: 50%;
+  left: 1.1rem;
+  translate: 0 -50%;
+  pointer-events: none;
+}
+.engine-icon svg {
+  width: 1.45rem;
+  height: 1.45rem;
+}
+.search-engine-select [role="combobox"] {
+  padding: 0.25rem 1rem 0.25rem 3.15rem;
+  gap: 0.45rem;
+  border: 0;
+  background: transparent;
+}
+.search-engine-select [role="combobox"] span {
+  color: inherit;
+  font-size: 1rem;
+  font-weight: 900;
+}
+.search-engine-select [role="combobox"] svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+.search-engine-select:hover,
+.search-engine-select:focus-within {
+  color: #208372;
+}
+.island-search input {
+  flex: 1;
+  min-width: 0;
+  font-size: 1.1rem;
+  padding: 0.4rem 1.2rem;
+  outline: none;
+  font-weight: 800;
+}
+.island-search input::placeholder {
+  color: #a79680;
+}
+.island-search button[type="submit"] {
+  display: grid;
+  place-items: center;
+  width: 3.1rem;
+  height: 3.1rem;
+  border-radius: 50%;
+  background: var(--action-green);
+  color: white;
+  box-shadow: inset 0 -0.2rem #17997c;
+  transition:
+    scale 0.2s,
+    rotate 0.2s;
+}
+.island-search button[type="submit"]:hover {
+  scale: 1.09;
+  rotate: -10deg;
+}
+.island-search .suggestions {
+  position: absolute;
+  inset: calc(100% + 0.9rem) 0 auto;
+  overflow-y: auto;
+  max-height: 36dvh;
+  scrollbar-width: thin;
+  border-radius: 1.65rem;
+  padding: 0.5rem 0;
+  background: #fffdf2;
+  box-shadow:
+    0 0.3rem #eadfc2,
+    0 0.6rem 1.25rem #12616338;
+}
+@media (max-width: 34rem) {
+  .search-engine-select [role="combobox"] span:first-child {
+    display: none;
+  }
+  .search-engine-select [role="combobox"] {
+    padding: 0.45rem 0.4rem 0.45rem 2.2rem;
+  }
+  .engine-icon {
+    left: 0.45rem;
+  }
+  .island-search input {
+    font-size: 0.94rem;
+    padding: 0.45rem;
+  }
+  .island-search button[type="submit"] {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
 }

@@ -12,6 +12,7 @@ export type BookmarkItem = {
   title: string;
   url: string;
   backgroundColor?: string;
+  icon?: string;
 };
 
 type ManualWeatherLocation = {
@@ -62,7 +63,7 @@ type NewtabStore = {
   config: NewtabConfig;
   bigLoading: boolean;
   backgroundCustomImageUpdatedAt: number;
-  updateConfig: (config: Partial<NewtabConfig>) => void;
+  updateConfig: (config: Partial<NewtabConfig>) => boolean;
   setBigLoading: (bigLoading: boolean) => void;
   touchCustomBackgroundImage: () => void;
 };
@@ -300,28 +301,23 @@ function loadConfigFromLocalStorage() {
 function saveConfigToLocalStorage(config: NewtabConfig) {
   try {
     localStorage.setItem(CONFIG_STORAGE_KEY, JSON.stringify(config));
+    return true;
   } catch {
-    // Ignore storage errors, such as disabled storage or quota limits.
+    return false;
   }
 }
 
-export const useNewtabStore = create<NewtabStore>((set) => ({
+export const useNewtabStore = create<NewtabStore>((set, get) => ({
   config: loadConfigFromLocalStorage(),
   bigLoading: false, // 控制全局loading画面
   backgroundCustomImageUpdatedAt: 0,
-  updateConfig: (config) =>
-    set((state) => {
-      const nextConfig = mergeConfig({
-        ...state.config,
-        ...config,
-      });
-
-      saveConfigToLocalStorage(nextConfig);
-
-      return {
-        config: nextConfig,
-      };
-    }),
+  updateConfig: (changes) => {
+    const config = mergeConfig({ ...get().config, ...changes });
+    const saved = saveConfigToLocalStorage(config);
+    // Let an editor report a rejected write instead of pretending an upload persisted.
+    if (saved || !changes.bookmarkItems) set({ config });
+    return saved;
+  },
   setBigLoading: (bigLoading) => set({ bigLoading }),
   touchCustomBackgroundImage: () =>
     set({ backgroundCustomImageUpdatedAt: Date.now() }),

@@ -153,12 +153,13 @@ Weather data is provided by Open-Meteo:
 Auto location mode requests browser geolocation permission. Manual location mode uses the configured city name, latitude, and longitude.
 
 The weather card and weather details share the same data load.
-Shortcut favicons are fetched from these sources:
 
-- `https://www.google.com/s2/favicons`
-- `https://icons.duckduckgo.com/ip3`
-- `https://favicon.im`
-- The target site's own `apple-touch-icon` / `favicon.ico`
+### Shortcut icons
+
+- In Settings → Shortcuts, add or edit a shortcut to upload a PNG, JPEG, WebP or SVG up to 5 MB. Images are fitted into a 128 × 128 square locally and included in exported JSON. Choose Automatic and save to remove an uploaded icon.
+- Custom icons take precedence over built-in vectors (including [Simple Icons](https://simpleicons.org/)). All 13 default shortcuts have offline icons.
+- Other shortcuts display a cached image or the first character of their title. High-resolution icons are checked after seven days, small ones after a day, and failures after 15 minutes. Smaller results never replace sharper cached images.
+- Icon providers receive only the hostname, without the shortcut title, path or query. Requests to `a.favicon.im`, Google S2 and DuckDuckGo are ranked locally by latency, failures and image size. The site’s own icon files are fallback sources. IP addresses, single-label names, common internal suffixes and nonstandard ports are excluded. For private services on public domains, choose a custom image before saving the shortcut.
 
 ## Project Structure
 

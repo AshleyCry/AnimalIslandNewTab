@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Button, Cursor, Typewriter } from "animal-island-ui";
+import { Button, Cursor } from "animal-island-ui";
 import "animal-island-ui/dist/index.css";
 import "./App.css";
 import { useNewtabStore } from "./store";
@@ -49,12 +49,6 @@ function getBackgroundLuminance(color: string) {
   return (red * 299 + green * 587 + blue * 114) / 255000;
 }
 
-function getBackgroundDotColor(backgroundColor: string) {
-  return getBackgroundLuminance(backgroundColor) < 0.55
-    ? DARK_BACKGROUND_DOT_COLOR
-    : LIGHT_BACKGROUND_DOT_COLOR;
-}
-
 function App() {
   const { t } = useI18n();
   const config = useNewtabStore((state) => state.config);
@@ -70,7 +64,10 @@ function App() {
     : getBackgroundPresetSrc(config.backgroundPresetImage);
   const isImageBackground =
     config.backgroundType === "image" && Boolean(backgroundImageSrc);
-  const backgroundDotColor = getBackgroundDotColor(config.backgroundColor);
+  const lightBackground = getBackgroundLuminance(config.backgroundColor) >= 0.55;
+  const backgroundDotColor = lightBackground
+    ? LIGHT_BACKGROUND_DOT_COLOR
+    : DARK_BACKGROUND_DOT_COLOR;
 
   useEffect(() => {
     if (
@@ -109,7 +106,7 @@ function App() {
   return (
     <>
       <Cursor
-        className="relative flex min-h-screen w-full flex-col items-center justify-center overflow-x-hidden overflow-y-auto p-5"
+        className="newtab-page relative flex min-h-screen w-full flex-col items-center justify-center overflow-x-hidden overflow-y-auto p-5"
         style={{
           backgroundColor: isImageBackground
             ? undefined
@@ -149,12 +146,10 @@ function App() {
             }}
           />
         ) : null}
-        <Typewriter>
-          <div className="absolute top-4 left-4 z-10 flex items-center gap-2 text-lg font-black text-[#59C19D] opacity-80 sm:top-8 sm:left-8 sm:text-xl [@media(max-height:840px)]:hidden">
-            <LeafIcon width={32} height={32} className="fill-[#59C19D]" />
-            <span>Nook Inc.</span>
-          </div>
-        </Typewriter>
+        <div className="nook-badge">
+          <LeafIcon aria-hidden="true" />
+          Nook Inc.
+        </div>
         <main
           className={`relative z-10 flex w-full max-w-5xl flex-col items-center gap-7 sm:gap-10 lg:gap-12 ${config.enableDate || config.enableWeather ? "lg:mt-8 lg:mb-3" : ""}`}
         >
@@ -181,7 +176,7 @@ function App() {
           onClose={() => setIsSettingsOpen(false)}
         />
       </Cursor>
-      <Cursor className="fixed bottom-4 z-40 w-screen sm:bottom-8">
+      <Cursor className="pointer-events-none fixed bottom-4 z-40 w-screen sm:bottom-8 [&_button]:pointer-events-auto">
         <div className="flex justify-between px-4 sm:px-8">
           <div className="flex gap-4">
             <Button

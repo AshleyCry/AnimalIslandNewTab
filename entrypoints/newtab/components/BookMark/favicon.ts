@@ -1,166 +1,91 @@
-const FAVICON_ATTEMPT_TIMEOUT = 2000;
-const FAVICON_DB_NAME = "animal-cross-newtab-favicons";
-const FAVICON_DB_VERSION = 1;
-const FAVICON_STORE_NAME = "favicons";
+import { readIcon, saveIcon, nextCheck, type IconImage } from "./faviconCache";
+import { findIcon, publicSite } from "./faviconSources";
 
-type CachedFavicon = {
-  url: string;
-  blob: Blob;
-  sourceUrl: string;
-  updatedAt: number;
+const jobs = new Map<string, Job>();
+const waiting = new Set<Job>();
+let active = 0;
+
+type Listener = (blob: Blob) => void;
+type Job = {
+  host: string;
+  origin: string;
+  cached?: IconImage;
+  listeners: Set<Listener>;
+  controller: AbortController;
 };
 
-let faviconDatabasePromise: Promise<IDBDatabase> | null = null;
+async function refresh(job: Job) {
+  const { host, origin, controller } = job;
+  const result = await findIcon(host, origin, controller.signal);
+  if (controller.signal.aborted || !navigator.onLine) return;
+  const cached = job.cached;
+  const improved = result && result.size >= (cached?.size ?? 0);
+  const best = improved ? result : cached;
+  if (improved) job.listeners.forEach((show) => show(result.blob));
+  await saveIcon(host, best, nextCheck(best));
+}
 
-function getFaviconCandidates(url: string) {
-  try {
-    const { hostname, origin } = new URL(url);
-
-    // 先试稳定的第三方服务，再回退到网站自己的图标文件。
-    return [
-      // `https://www.google.com/s2/favicons?domain_url=${encodeURIComponent(
-      //   origin,
-      // )}&sz=128`,
-      `https://icons.duckduckgo.com/ip3/${hostname}.ico`,
-      `https://favicon.im/${hostname}?larger=true`,
-      `${origin}/apple-touch-icon-precomposed.png`,
-      `${origin}/apple-touch-icon.png`,
-      `${origin}/favicon.ico`,
-    ];
-  } catch {
-    return [];
+// At most two hosts (four in-flight requests) per tab.
+function drain() {
+  for (const job of waiting) {
+    if (active >= 2) break;
+    waiting.delete(job);
+    active++;
+    void refresh(job).finally(() => {
+      active--;
+      if (jobs.get(job.host) === job) jobs.delete(job.host);
+      drain();
+    });
   }
 }
 
-function openFaviconDatabase() {
-  if (faviconDatabasePromise) {
-    return faviconDatabasePromise;
-  }
-
-  faviconDatabasePromise = new Promise((resolve, reject) => {
-    const request = indexedDB.open(FAVICON_DB_NAME, FAVICON_DB_VERSION);
-
-    request.onupgradeneeded = () => {
-      const database = request.result;
-
-      if (!database.objectStoreNames.contains(FAVICON_STORE_NAME)) {
-        database.createObjectStore(FAVICON_STORE_NAME, { keyPath: "url" });
-      }
-    };
-
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => {
-      faviconDatabasePromise = null;
-      reject(request.error);
-    };
-  });
-
-  return faviconDatabasePromise;
-}
-
-export async function getCachedFavicon(url: string) {
-  try {
-    const database = await openFaviconDatabase();
-
-    return await new Promise<Blob | null>((resolve, reject) => {
-      const request = database
-        .transaction(FAVICON_STORE_NAME, "readonly")
-        .objectStore(FAVICON_STORE_NAME)
-        .get(url);
-
-      request.onsuccess = () => {
-        const cachedFavicon = request.result as CachedFavicon | undefined;
-
-        resolve(cachedFavicon?.blob ?? null);
+export function watchFavicon(url: string, show: Listener, cacheOnly: boolean) {
+  const site = publicSite(url);
+  if (!url) return;
+  let cancelled = false;
+  let subscription: Job | undefined;
+  void readIcon(site?.host, url).then((entry) => {
+    if (cancelled) return;
+    const cached =
+      entry?.blob && entry.size
+        ? { blob: entry.blob, size: entry.size }
+        : undefined;
+    if (cached) show(cached.blob);
+    if (
+      !site ||
+      cacheOnly ||
+      !navigator.onLine ||
+      (entry?.retryAt ?? 0) > Date.now()
+    )
+      return;
+    const { host, origin } = site;
+    let job = jobs.get(host);
+    if (!job) {
+      job = {
+        host,
+        origin,
+        cached,
+        listeners: new Set(),
+        controller: new AbortController(),
       };
-      request.onerror = () => reject(request.error);
-    });
-  } catch {
-    return null;
-  }
-}
-
-async function cacheFavicon(url: string, blob: Blob, sourceUrl: string) {
-  try {
-    const database = await openFaviconDatabase();
-
-    await new Promise<void>((resolve, reject) => {
-      const transaction = database.transaction(FAVICON_STORE_NAME, "readwrite");
-
-      transaction.objectStore(FAVICON_STORE_NAME).put({
-        url,
-        blob,
-        sourceUrl,
-        updatedAt: Date.now(),
-      } satisfies CachedFavicon);
-
-      transaction.oncomplete = () => resolve();
-      transaction.onerror = () => reject(transaction.error);
-      transaction.onabort = () => reject(transaction.error);
-    });
-  } catch {
-    // 缓存失败不影响本次显示。
-  }
-}
-
-function createTimeoutSignal(timeout: number, signal: AbortSignal) {
-  const controller = new AbortController();
-  const abort = () => controller.abort();
-  const timer = window.setTimeout(abort, timeout);
-
-  signal.addEventListener("abort", abort, { once: true });
-
-  return {
-    signal: controller.signal,
-    cleanup: () => {
-      window.clearTimeout(timer);
-      signal.removeEventListener("abort", abort);
-    },
+      jobs.set(host, job);
+      waiting.add(job);
+    } else if (cached && cached.size > (job.cached?.size ?? 0)) {
+      job.cached = cached;
+    }
+    subscription = job;
+    job.listeners.add(show);
+    drain();
+  });
+  return () => {
+    cancelled = true;
+    if (!subscription) return;
+    subscription.listeners.delete(show);
+    if (!subscription.listeners.size) {
+      subscription.controller.abort();
+      waiting.delete(subscription);
+      if (jobs.get(subscription.host) === subscription)
+        jobs.delete(subscription.host);
+    }
   };
-}
-
-async function fetchImageBlob(src: string, signal: AbortSignal) {
-  const timeout = createTimeoutSignal(FAVICON_ATTEMPT_TIMEOUT, signal);
-
-  try {
-    const response = await fetch(src, {
-      credentials: "omit",
-      referrerPolicy: "no-referrer",
-      signal: timeout.signal,
-    });
-
-    if (!response.ok) {
-      return null;
-    }
-
-    const blob = await response.blob();
-
-    return blob.size && blob.type.startsWith("image/") ? blob : null;
-  } finally {
-    timeout.cleanup();
-  }
-}
-
-export async function refreshFavicon(url: string, signal: AbortSignal) {
-  for (const candidate of getFaviconCandidates(url)) {
-    if (signal.aborted) {
-      return null;
-    }
-
-    try {
-      const blob = await fetchImageBlob(candidate, signal);
-
-      if (!blob) {
-        continue;
-      }
-
-      await cacheFavicon(url, blob, candidate);
-
-      return blob;
-    } catch {
-      // 当前候选源不可用，继续尝试下一个。
-    }
-  }
-
-  return null;
 }

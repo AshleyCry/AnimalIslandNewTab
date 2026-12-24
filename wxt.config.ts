@@ -85,7 +85,7 @@ export default defineConfig({
       "https://api.open-meteo.com/*",
       "https://air-quality-api.open-meteo.com/*",
       "https://geocoding-api.open-meteo.com/*",
-      "https://favicon.im/*",
+      "https://a.favicon.im/*",
       "https://icons.duckduckgo.com/*",
       "https://www.google.com/*",
       "https://suggestqueries.google.com/*",

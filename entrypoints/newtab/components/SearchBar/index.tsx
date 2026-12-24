@@ -8,6 +8,7 @@ import {
 } from "../../utils/browserSearch";
 import { useI18n } from "../../i18n";
 import { fetchSearchSuggestions } from "../../utils/searchSuggestions";
+import EngineIcon from "./EngineIcon";
 import "./style.css";
 
 const BROWSER_DEFAULT_ENGINE = {
@@ -182,13 +183,14 @@ export function SearchBar() {
     enableSearchSuggestions && isInputFocused && suggestions.length > 0;
 
   return (
-    <div className="relative mt-2 w-full max-w-2xl sm:mt-4">
-      <form
-        onSubmit={handleSearch}
-        className="flex items-center rounded-3xl border-4 border-[#c4b89e] bg-white p-2 shadow-[0_5px_0_#d4c9b4] transition-all hover:border-[#59C19D] hover:shadow-[0_5px_0_#8dccb6] focus-within:border-[#59C19D] focus-within:shadow-[0_5px_0_#8dccb6] max-[520px]:flex-wrap max-[520px]:gap-2"
-      >
+    <div className="island-search mt-2 sm:mt-4">
+      <form onSubmit={handleSearch}>
         <div className="search-engine-select">
+          <span className="engine-icon" aria-hidden="true">
+            <EngineIcon engine={engineId} />
+          </span>
           <Select
+            aria-label={t("searchEngine")}
             options={engineOptions}
             value={engineId}
             onChange={handleEngineChange}
@@ -216,23 +218,16 @@ export function SearchBar() {
           onBlur={() => setIsInputFocused(false)}
           onKeyDown={handleInputKeyDown}
           placeholder={t("searchPlaceholder")}
-          className="min-w-0 flex-1 bg-transparent px-3 py-2 text-base font-bold text-[#6B5A49] outline-none placeholder:text-[#C5B7A3] sm:px-4 sm:text-lg max-[520px]:order-3 max-[520px]:basis-full"
+          aria-label={t("searchPlaceholder")}
         />
 
-        <button
-          type="submit"
-          className="bg-[#59C19D] text-white p-3 rounded-full hover:bg-[#43A081] transition-colors shadow-sm"
-        >
+        <button type="submit" aria-label={t("searchSubmit")}>
           <Search size={24} className="stroke-3" />
         </button>
       </form>
 
       {isSuggestionListOpen ? (
-        <ul
-          id={suggestionListId}
-          role="listbox"
-          className="absolute inset-x-0 top-full z-30 mt-3 overflow-hidden rounded-3xl border-4 border-[#c4b89e] bg-white py-2 shadow-[0_5px_0_#d4c9b4]"
-        >
+        <ul id={suggestionListId} role="listbox" className="suggestions">
           {suggestions.map((suggestion, index) => {
             const isActive = index === activeSuggestionIndex;
 

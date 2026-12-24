@@ -90,7 +90,7 @@
         <li>Clock format</li>
         <li>Date and weather display preferences</li>
         <li>Selected search engine</li>
-        <li>Custom shortcut names, URLs, and colors</li>
+        <li>Custom shortcut names, URLs, colors and uploaded icons</li>
         <li>Weather location settings</li>
       </ul>
       <p>
@@ -138,10 +138,19 @@
         extension does not store or process your search queries.
       </p>
 
+      <h2>Shortcut Icons</h2>
+      <p>
+        Uploaded icons are resized on your device and included in configuration exports. Shortcuts with uploaded or built-in icons require no icon lookup.
+      </p>
+      <p>
+        For other shortcuts, the extension may send the hostname to favicon.im, Google S2 or DuckDuckGo and request icon files from the destination site. Icon requests omit credentials, shortcut titles, URL paths and query strings from your saved link. IP addresses, single-label names, common internal suffixes and nonstandard ports are excluded. For private sites using public domain names, set a custom icon before saving to prevent lookups.
+      </p>
+      <p>
+        The browser stores retrieved icons and retry times in IndexedDB. Aggregate icon provider performance statistics are kept locally and are not included in exports.
+      </p>
       <h2>Data Sharing</h2>
       <p>
-        Animal Island New Tab does not sell, rent, or share user data with third
-        parties.
+        Animal Island New Tab does not sell or rent your data.
       </p>
       <p>
         Weather-related requests are sent to Open-Meteo only when needed to

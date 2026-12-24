@@ -1,44 +1,24 @@
 import { useEffect, useState } from "react";
-import { getCachedFavicon, refreshFavicon } from "./favicon";
+import { watchFavicon } from "./favicon";
 
-function createObjectUrl(blob: Blob | null) {
-  return blob ? URL.createObjectURL(blob) : "";
-}
-
-export function useBookmarkFavicon(url: string) {
-  const [faviconUrl, setFaviconUrl] = useState("");
-
+export function useBookmarkFavicon(url: string, cacheOnly: boolean) {
+  const [image, setImage] = useState<{ url: string; src: string }>();
   useEffect(() => {
-    const controller = new AbortController();
-    let objectUrl = "";
-
-    const showBlob = (blob: Blob | null) => {
-      if (controller.signal.aborted || !blob) {
-        return;
-      }
-
-      if (objectUrl) {
-        URL.revokeObjectURL(objectUrl);
-      }
-
-      objectUrl = createObjectUrl(blob);
-      setFaviconUrl(objectUrl);
-    };
-
-    setFaviconUrl("");
-
-    // 先显示 IndexedDB 缓存，再后台刷新并覆盖缓存。
-    getCachedFavicon(url).then(showBlob);
-    refreshFavicon(url, controller.signal).then(showBlob);
-
+    let src = "";
+    const stop = watchFavicon(
+      url,
+      (blob) => {
+        if (src) URL.revokeObjectURL(src);
+        src = URL.createObjectURL(blob);
+        setImage({ url, src });
+      },
+      cacheOnly,
+    );
     return () => {
-      controller.abort();
-
-      if (objectUrl) {
-        URL.revokeObjectURL(objectUrl);
-      }
+      stop?.();
+      if (src) URL.revokeObjectURL(src);
     };
-  }, [url]);
+  }, [url, cacheOnly]);
 
-  return faviconUrl;
+  return image?.url === url ? image.src : undefined;
 }

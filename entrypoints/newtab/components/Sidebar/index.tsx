@@ -34,7 +34,7 @@ function Sidebar({
         <button
           type="button"
           aria-label={ariaLabel ?? t("sidebarClose", { title: readableTitle })}
-          className="fixed inset-0 z-40 bg-[#725d42]/20 backdrop-blur-[1px]"
+          className="fixed inset-0 z-40 bg-[#163a3d]/26 backdrop-blur-[3px]"
           onClick={onClose}
         />
       ) : null}

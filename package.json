@@ -26,6 +26,8 @@
     "react": "^19.2.4",
     "react-colorful": "5.6.1",
     "react-dom": "^19.2.4",
+    "simple-icons": "16.41.0",
+    "tldts": "^7.6.10",
     "zustand": "^5.0.12"
   },
   "devDependencies": {

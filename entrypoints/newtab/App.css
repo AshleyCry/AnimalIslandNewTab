@@ -72,3 +72,133 @@
     padding: 8px;
   }
 }
+
+.nook-badge {
+  position: absolute;
+  top: 2rem;
+  left: 2rem;
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  background: #18866f;
+  color: #fffbea;
+  font: 900 1.35rem/1.5 Nunito, sans-serif;
+  letter-spacing: -0.01em;
+  padding: 0.32em 0.83em 0.32em 0.56em;
+  border-radius: 3rem;
+  box-shadow: 0 0 0 0.16em #fffbea, 0 0.42rem 0.8rem #163f4640;
+  transform: rotate(-4deg);
+  transition: transform 0.2s ease-out;
+}
+
+.nook-badge:hover {
+  transform: rotate(0deg);
+}
+
+.nook-badge svg {
+  width: 1.37em;
+  rotate: 8deg;
+}
+
+.nook-badge path {
+  fill: currentColor;
+}
+
+@media (max-height: 52.5rem), (max-width: 53rem) {
+  .nook-badge {
+    top: 1rem;
+    left: 1.25rem;
+    font-size: 1rem;
+  }
+}
+
+/* Keep the badge clear of the clock and the top edge of the tape. */
+.newtab-page {
+  --action-green: #20b299;
+  padding-block: 4.75rem;
+}
+
+@media (max-height: 50rem) {
+  .newtab-page main {
+    row-gap: clamp(1.5rem, 4.4vh, 2rem);
+  }
+  .newtab-page .bookmarks,
+  .newtab-page .island-search {
+    margin-top: 0.5rem;
+  }
+}
+
+@media (max-height: 44rem) {
+  .nook-badge {
+    top: 0.65rem;
+  }
+  .newtab-page {
+    padding-top: 4rem;
+  }
+  .newtab-page main {
+    row-gap: clamp(1rem, 12vh - 3.5rem, 1.65rem);
+  }
+  .newtab-page .bookmarks,
+  .newtab-page .island-search {
+    margin-top: 0;
+  }
+}
+
+@media (max-height: 44rem) and (min-width: 40rem) {
+  .newtab-page {
+    padding-bottom: 0.75rem;
+  }
+}
+
+.bookmark-icon {
+  transition: translate 0.2s, rotate 0.2s, background-color 0.2s;
+}
+
+.bookmark:is(:hover, :focus-visible) .bookmark-icon {
+  background-color: #ffeea0;
+  translate: 0 -0.48rem;
+  rotate: -7deg;
+}
+
+.bookmark:nth-of-type(even):is(:hover, :focus-visible) .bookmark-icon {
+  rotate: 7deg;
+}
+
+.bookmark-title {
+  -webkit-text-stroke: 0.26em #fffdf0;
+  paint-order: stroke fill;
+}
+
+.page-dots {
+  margin-top: 1rem;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.page-dots button {
+  padding: 0.3rem;
+}
+.page-dots button::after {
+  content: "";
+  display: block;
+  background: #fdf4e6;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 1rem;
+  box-shadow: 0 0.1rem #bdaea0;
+  transition: width 0.2s, background-color 0.2s;
+}
+.page-dots button[aria-current]::after {
+  width: 1.45rem;
+}
+.page-dots button:is([aria-current], :hover, :focus-visible)::after {
+  background: var(--action-green);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nook-badge,
+  .bookmark-icon,
+  .page-dots button::after {
+    transition: none;
+  }
+}

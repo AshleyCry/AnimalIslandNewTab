@@ -1,5 +1,6 @@
 import { useRef, useState, type ChangeEvent } from "react";
 import { Button, Typewriter } from "animal-island-ui";
+import { validCustomIcon } from "../../BookMark/iconImage";
 import { Download, Upload } from "lucide-react";
 import {
   migrateConfig,
@@ -57,14 +58,30 @@ function ConfigSyncTabPanel() {
         return;
       }
 
+      const items = parsedConfig.bookmarkItems;
+      if (
+        items !== undefined &&
+        (!Array.isArray(items) ||
+          items.some(
+            (item) =>
+              !isRecord(item) ||
+              typeof item.url !== "string" ||
+              typeof item.title !== "string" ||
+              (item.icon !== undefined && !validCustomIcon(item.icon)),
+          ))
+      ) {
+        setSyncMessage(t("syncInvalidJson"));
+        return;
+      }
       const imported = parsedConfig as Partial<NewtabConfig>;
       // Partial imports only update the fields supplied by the user.
-      updateConfig(
+      const saved = updateConfig(
         "clockFormat" in imported && "bookmarkItems" in imported
           ? migrateConfig(imported)
           : imported,
       );
-      setSyncMessage(t("syncImported"));
+      setSyncMessage(t(saved ? "syncImported" : "configStorageError"));
+      if (!saved) return;
       setBigLoading(true);
       setTimeout(() => {
         setBigLoading(false);
