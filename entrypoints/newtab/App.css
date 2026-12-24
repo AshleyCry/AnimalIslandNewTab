@@ -32,3 +32,43 @@
     font-size: var(--animal-font-size-base);
   }
 }
+
+.settings-tabs {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.settings-tabs [role="tabpanel"] {
+  padding: 0;
+}
+
+.settings-tabs [role="tabpanel"],
+.settings-tabs .settings-scroll-area {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #d8c8a5 transparent;
+}
+
+/* Let submenu content shrink through the Tabs wrappers so only the body scrolls. */
+.settings-tabs [role="tabpanel"]:has(.settings-scroll-area),
+.settings-tabs [role="tabpanel"] :has(.settings-scroll-area) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.settings-tabs [role="tabpanel"]:has(.settings-scroll-area) {
+  overflow: hidden;
+}
+
+@media (max-width: 480px) {
+  .settings-tabs [role="tablist"] {
+    padding: 8px;
+  }
+
+  .settings-tabs [role="tab"] {
+    padding: 8px;
+  }
+}

@@ -13,7 +13,7 @@ type SettingsSidebarProps = {
 };
 
 const TAB_PANEL_CLASS_NAME =
-  "max-h-[calc(100vh-330px)] weather-detail-scrollbar overflow-y-auto bg-[#f4efe3] p-4 text-sm font-bold text-[#8a7966]";
+  "bg-[#f4efe3] p-4 text-sm font-bold text-[#8a7966]";
 
 function isSettingsTab(value: string): value is SettingsTab {
   return value === "settings" || value === "sync";
@@ -57,10 +57,11 @@ function SettingsSidebar({ open, onClose }: SettingsSidebarProps) {
       open={open}
       title={t("settingsTitle")}
       onClose={onClose}
+      contentClassName="max-sm:p-3 max-sm:gap-3"
       ariaLabel={t("settingsCloseSidebar")}
     >
       <Tabs
-        className=" bg-[#f4efe3]!"
+        className="settings-tabs bg-[#f4efe3]!"
         items={tabItems}
         activeKey={activeTab}
         onChange={handleTabChange}

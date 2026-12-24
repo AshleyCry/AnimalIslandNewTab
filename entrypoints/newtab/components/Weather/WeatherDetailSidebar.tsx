@@ -1,3 +1,10 @@
+import {
+  resolveRegion,
+  formatDate,
+  formatTime,
+  formatWind,
+  formatPressure,
+} from "../../utils/region";
 import dayjs from "dayjs";
 import { useState } from "react";
 import type { ReactNode } from "react";
@@ -19,6 +26,8 @@ import {
   Droplet,
 } from "lucide-react";
 import type { OpenWeatherData } from "../../hooks/useOpenWeather";
+import { useNewtabStore } from "../../store";
+import { formatTemperature } from "../../utils/temperature";
 import { useI18n } from "../../i18n";
 import Sidebar from "../Sidebar";
 import { getWeatherIcon, getWeatherIconColor } from "./weatherIcons";
@@ -41,34 +50,6 @@ type DetailMetricProps = {
   accentClassName?: string;
   accentTextClassName?: string;
 };
-
-function formatClockTime(value?: string) {
-  if (!value) {
-    return "--:--";
-  }
-
-  const date = dayjs(value);
-
-  return date.isValid() ? date.format("HH:mm") : "--:--";
-}
-
-function formatDate(value: string) {
-  const date = dayjs(value);
-
-  return date.isValid() ? date.format("M/D") : value;
-}
-
-function formatHour(value: string) {
-  const date = dayjs(value);
-
-  return date.isValid() ? date.format("HH:mm") : value;
-}
-
-function formatUpdatedAt(value: string) {
-  const date = dayjs(value);
-
-  return date.isValid() ? date.format("YYYY-MM-DD HH:mm") : "--";
-}
 
 function getWindDirectionText(
   degree: number,
@@ -176,6 +157,9 @@ function WeatherDetailContent({
   error,
 }: Pick<WeatherDetailSidebarProps, "data" | "isLoading" | "error">) {
   const { t } = useI18n();
+  const config = useNewtabStore((state) => state.config);
+  const region = resolveRegion(config);
+  const unit = region.temperatureUnit;
   const [isDailyForecastExpanded, setIsDailyForecastExpanded] = useState(false);
 
   if (isLoading) {
@@ -215,12 +199,12 @@ function WeatherDetailContent({
           }}
         />
         {/* <div className="absolute inset-x-0 top-0 h-1 bg-[#bfe7dd]" /> */}
-        <div className="relative flex items-end justify-between gap-4">
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full border-2 border-white bg-[#fdf8e4] shadow-[0_4px_0_rgba(114,93,66,0.14)]">
+        <div className="relative flex flex-wrap items-end justify-between gap-3">
+          <div className="flex min-w-0 flex-auto items-center gap-3">
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-2 border-white bg-[#fdf8e4] shadow-[0_4px_0_rgba(114,93,66,0.14)]">
               <WeatherIconBadge
                 weatherType={data.weatherType}
-                className="h-14 w-14"
+                className="h-12 w-12"
               />
             </div>
             <div className="min-w-0">
@@ -230,8 +214,8 @@ function WeatherDetailContent({
                   {data.location || t("weatherCurrentLocation")}
                 </span>
               </div>
-              <div className="text-5xl font-black leading-none text-[#5f432d]">
-                {data.currentTemperature}℃
+              <div className="w-max text-4xl font-black leading-none text-[#5f432d]">
+                {formatTemperature(data.currentTemperature, unit)}
               </div>
             </div>
           </div>
@@ -239,8 +223,8 @@ function WeatherDetailContent({
             <div className="text-lg font-black">{data.condition}</div>
             <div className="mt-1 text-sm font-bold text-[#8a7966]">
               {t("weatherHighLow", {
-                high: data.highTemperature,
-                low: data.lowTemperature,
+                high: formatTemperature(data.highTemperature, unit),
+                low: formatTemperature(data.lowTemperature, unit),
               })}
             </div>
           </div>
@@ -249,7 +233,13 @@ function WeatherDetailContent({
           <div className="flex min-w-0 items-center gap-1.5">
             <Clock3 className="h-3.5 w-3.5 shrink-0 text-[#59C19D]" />
             <span className="min-w-0 truncate">
-              {formatUpdatedAt(data.updatedAt)}
+              {formatDate(
+                new Date(data.updatedAt),
+                region.locale,
+                config.dateFormat,
+                true,
+              )}{" "}
+              · {formatTime(data.updatedAt, region.hour12)}
             </span>
           </div>
           <div className="flex min-w-0 items-center gap-1.5">
@@ -271,17 +261,17 @@ function WeatherDetailContent({
           {data.hourlyForecast.map((item) => (
             <div
               key={item.time}
-              className="w-20 shrink-0 rounded-lg border-2 border-[#eadfcb] bg-[#fffaf0] p-2 text-center"
+              className="w-25 shrink-0 rounded-lg border-2 border-[#eadfcb] bg-[#fffaf0] p-2 text-center"
             >
               <div className="rounded-full bg-[#bfe7dd] px-2 py-0.5 text-xs font-black text-[#5f432d]">
-                {formatHour(item.time)}
+                {formatTime(item.time, region.hour12)}
               </div>
               <WeatherIconBadge
                 weatherType={item.weatherType}
                 className="mx-auto mt-1 h-7 w-7"
               />
               <div className="mt-1 text-lg font-black text-[#5f432d]">
-                {item.temperature}℃
+                {formatTemperature(item.temperature, unit)}
               </div>
               <div className="mt-1 truncate text-xs font-bold">
                 {item.condition}
@@ -307,10 +297,15 @@ function WeatherDetailContent({
           {visibleDailyForecast.map((item) => (
             <div
               key={item.date}
-              className="grid grid-cols-[3.5rem_1.75rem_1fr_5.5rem] items-center gap-3 rounded-lg border-l-4 border-[#59C19D] bg-[#fffaf0] px-3 py-2 text-sm font-bold shadow-[0_2px_0_rgba(216,192,149,0.75)]"
+              className="grid grid-cols-[auto_1.75rem_minmax(0,1fr)_auto] items-center gap-3 rounded-lg border-l-4 border-[#59C19D] bg-[#fffaf0] px-3 py-2 text-sm font-bold shadow-[0_2px_0_rgba(216,192,149,0.75)]"
             >
               <span className="rounded-full bg-[#eadfcb] px-2 py-1 text-center font-black text-[#5f432d]">
-                {formatDate(item.date)}
+                {formatDate(
+                  dayjs(item.date).toDate(),
+                  region.locale,
+                  config.dateFormat,
+                  true,
+                )}
               </span>
               <WeatherIconBadge
                 weatherType={item.weatherType}
@@ -318,7 +313,8 @@ function WeatherDetailContent({
               />
               <span className="min-w-0 truncate">{item.condition}</span>
               <span className="text-right font-black">
-                {item.lowTemperature}℃~{item.highTemperature}℃
+                {formatTemperature(item.lowTemperature, unit)} –{" "}
+                {formatTemperature(item.highTemperature, unit)}
               </span>
             </div>
           ))}
@@ -376,7 +372,7 @@ function WeatherDetailContent({
         />
         <DetailMetric
           label={t("weatherFeelsLike")}
-          value={`${data.apparentTemperature}℃`}
+          value={formatTemperature(data.apparentTemperature, unit)}
           icon={<Thermometer className="h-4 w-4" />}
           hint={t("weatherFeelsLikeHint")}
           accentClassName="bg-[#f28b66]"
@@ -384,18 +380,18 @@ function WeatherDetailContent({
         />
         <DetailMetric
           label={t("weatherWindInfo")}
-          value={`${data.windSpeed} km/h`}
+          value={formatWind(data.windSpeed, region)}
           icon={<Wind className="h-4 w-4" />}
           hint={t("weatherWindGust", {
             direction: getWindDirectionText(data.windDirection, t),
-            gusts: data.windGusts,
+            gusts: formatWind(data.windGusts, region),
           })}
           accentClassName="bg-[#7bcf92]"
           accentTextClassName="text-[#4b9f63]"
         />
         <DetailMetric
           label={t("weatherPressure")}
-          value={`${data.pressure} hPa`}
+          value={formatPressure(data.pressure, region)}
           icon={<Gauge className="h-4 w-4" />}
           hint={t("weatherPressureHint")}
           accentClassName="bg-[#9c8ee8]"
@@ -406,14 +402,14 @@ function WeatherDetailContent({
       <section className="mb-4 grid grid-cols-2 gap-3">
         <DetailMetric
           label={t("weatherSunrise")}
-          value={formatClockTime(data.sunrise)}
+          value={formatTime(data.sunrise, region.hour12)}
           icon={<Sunrise className="h-4 w-4" />}
           accentClassName="bg-[#f28b66]"
           accentTextClassName="text-[#cf6744]"
         />
         <DetailMetric
           label={t("weatherSunset")}
-          value={formatClockTime(data.sunset)}
+          value={formatTime(data.sunset, region.hour12)}
           icon={<Sunset className="h-4 w-4" />}
           accentClassName="bg-[#7467d8]"
           accentTextClassName="text-[#7467d8]"

@@ -114,9 +114,16 @@ Main configuration fields include:
 - `backgroundType`: background type, supports `color` and `image`
 - `backgroundColor`: page background color
 - `backgroundPresetImage`: selected preset background image ID; `custom` is used for custom images
-- `clockFormat`: clock format, supports `12h` and `24h`
+- `region`: regional format, defaults to the browser locale (`auto`) independently of the interface language
+- `clockFormat`: `auto`, `12h` or `24h` for both the clock and weather details
+- `showSeconds`: show seconds on the clock
+- `dateFormat`: date order, either `auto`, `ymd`, `mdy` or `dmy`
+- `dateInfo`: lunar date (`lunar`), ISO week number (`week`), day of year (`day`) or hidden (`none`)
 - `enableDate`: whether to show the date widget
 - `enableWeather`: whether to show the weather widget
+- `temperatureUnit`: regional default (`auto`), Celsius (`C`) or Fahrenheit (`F`)
+- `windUnit`: `auto`, `km/h`, `mph` or `m/s` for wind speed and gusts
+- `pressureUnit`: `auto`, `hPa` or `inHg`
 - `weatherLocationMode`: weather location mode, supports `manual` and `auto`
 - `manualWeatherLocation`: manual weather location
 - `searchEngine`: default search engine

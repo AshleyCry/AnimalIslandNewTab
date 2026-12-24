@@ -1,86 +1,37 @@
-.tape-title-anchor {
+.note-tape {
   position: absolute;
-  top: 0;
-  z-index: 5;
-
-  width: min(var(--tape-width), calc(100% - var(--tape-offset) * 2));
-  height: var(--tape-height, auto);
-  aspect-ratio: 300 / 80;
-  container-type: inline-size;
-
   left: 50%;
-  transform: translate(-50%, -50%);
+  top: 0;
+  width: 80%;
+  height: 2.75rem;
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%) rotate(-3deg);
+  color: #16553c;
   pointer-events: none;
 }
 
-.tape-title {
+.paper-note--sea .note-tape {
+  transform: translate(-50%, -50%) rotate(4deg);
+  color: #155473;
+}
+
+.note-tape svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 1.5px 0.6px #61482124);
+}
+
+.note-caption {
   position: relative;
-  width: 100%;
-  height: 100%;
-
-  transform: rotate(var(--tape-rotate));
-  transform-origin: center;
-
-  filter: drop-shadow(0 5px 5px var(--tape-shadow));
-
-  pointer-events: auto;
-  transition:
-    transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    filter 220ms ease;
-}
-
-.tape-title__surface {
-  position: absolute;
-  inset: 0;
-
-  display: block;
-  width: 100%;
-  height: 100%;
-
-  overflow: visible;
-}
-
-.tape-title__shape {
-  fill-opacity: 0.9;
-  stroke-opacity: 0.72;
-}
-
-.tape-title__text {
-  position: absolute;
-  inset: 0;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  margin: 0;
-  padding: 0 clamp(1rem, 12%, 1.875rem);
-
-  color: var(--tape-text-color);
-
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: 0.04em;
-
+  width: 68%;
+  overflow: hidden;
   white-space: nowrap;
-  text-align: center;
-}
-
-.tape-title__crease {
-  fill: none;
-  stroke-width: 0.85;
-  stroke-linecap: round;
-  opacity: 0.2;
-}
-
-.tape-title__crease--soft {
-  opacity: 0.14;
-}
-
-.tape-title__scratches {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.85);
-  stroke-width: 2;
-  stroke-linecap: round;
-  opacity: 0.5;
+  text-overflow: ellipsis;
+  font-weight: 900;
+  font-size: 1.05rem;
+  line-height: 1.25;
+  letter-spacing: 0.045em;
 }

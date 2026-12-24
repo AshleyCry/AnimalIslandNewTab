@@ -1,6 +1,9 @@
+import { resolveRegion } from "../../utils/region";
 import { useState } from "react";
 import { Droplet } from "lucide-react";
 import { useOpenWeather } from "../../hooks/useOpenWeather";
+import { useNewtabStore } from "../../store";
+import { formatTemperature } from "../../utils/temperature";
 import { useI18n } from "../../i18n";
 import CardWithTitle from "../CardWithTitle";
 import WeatherDetailSidebar from "./WeatherDetailSidebar";
@@ -23,6 +26,9 @@ function getHumidityDescription(
 
 function Weather() {
   const { t, language } = useI18n();
+  const config = useNewtabStore((state) => state.config);
+  const region = resolveRegion(config);
+  const unit = region.temperatureUnit;
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const { data, error, isLoading } = useOpenWeather();
   const condition = isLoading
@@ -51,31 +57,28 @@ function Weather() {
         aria-label={t("weatherOpenDetails")}
         onClick={() => setIsDetailOpen(true)}
       >
-        <CardWithTitle
-          className="flex h-56 w-60 flex-col items-center justify-center gap-3 p-5 text-[#5f432d] shadow-[0_8px_18px_rgba(114,93,66,0.22)]"
-          title={title}
-        >
-          <div className="grid grid-cols-[64px_1fr] items-center gap-3">
-            <div className="flex justify-center">
+        <CardWithTitle pattern="sea" title={title}>
+          <div className="paper-note__main flex-col">
+            <div className="flex items-center justify-center gap-3">
               <WeatherIcon
-                className={`h-16 w-16 ${weatherIconColor}`}
+                className={`size-14 shrink-0 ${weatherIconColor}`}
+                fill={data?.weatherType === "Clear" ? "#ffdf77" : "none"}
                 strokeWidth={2.4}
               />
+              <div className="text-5xl font-black leading-none text-[#5f432d]">
+                {formatTemperature(currentTemperature, unit, false)}
+                <span className="align-top text-2xl font-bold">°{unit}</span>
+              </div>
             </div>
-
-            <div className="flex flex-col items-center gap-1 text-center">
-              <div className="text-lg font-semibold">{condition}</div>
-              <div className="text-5xl font-black leading-none">
-                {currentTemperature ?? "--"}
-                <span className="align-top text-3xl font-bold">℃</span>
-              </div>
-              <div className="text-base font-semibold">
-                {lowTemperature ?? "--"}℃ ~ {highTemperature ?? "--"}℃
-              </div>
+            <div className="flex flex-wrap items-center justify-center gap-x-2 text-sm font-bold">
+              <span className="text-[var(--ink)]">{condition}</span>
+              <span>
+                {formatTemperature(lowTemperature, unit)} –{" "}
+                {formatTemperature(highTemperature, unit)}
+              </span>
             </div>
           </div>
-
-          <div className="mx-auto flex w-fit items-center gap-2 rounded-full bg-[#eadfcb] px-3 py-1.5 text-base font-bold">
+          <div className="paper-note__footer">
             <span className="flex items-center gap-1.5">
               <Droplet className="h-4 w-4 text-[#42a5f5]" fill="currentColor" />
               {t("weatherHumidity", { value: humidity ?? "--" })}

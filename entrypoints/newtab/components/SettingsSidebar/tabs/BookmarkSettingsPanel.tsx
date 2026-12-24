@@ -6,6 +6,7 @@ import {
   useSensor,
   useSensors,
   type DragEndEvent,
+  type Modifier,
 } from "@dnd-kit/core";
 import {
   SortableContext,
@@ -13,8 +14,8 @@ import {
   useSortable,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { Button } from "animal-island-ui";
-import { GripVertical, Pencil, Plus, Trash2, ArrowLeft } from "lucide-react";
+import { GripVertical, Pencil, Plus, Trash2 } from "lucide-react";
+import { BackButton, SettingsActionButton } from "./SettingsControls";
 import { useNewtabStore, type BookmarkItem } from "../../../store";
 import BookmarkEditorModal from "./BookmarkEditorModal";
 import { useI18n } from "../../../i18n";
@@ -27,6 +28,23 @@ type SortableBookmarkItemProps = {
 };
 
 const DEFAULT_BOOKMARK_BACKGROUND = "#fdf8e4";
+
+// Keep the row inside the visible list while the pointer drives edge scrolling.
+const restrictToList: Modifier = ({
+  containerNodeRect,
+  draggingNodeRect,
+  transform,
+}) => {
+  if (!containerNodeRect || !draggingNodeRect) return transform;
+
+  const minY = containerNodeRect.top - draggingNodeRect.top;
+  const maxY = containerNodeRect.bottom - draggingNodeRect.bottom;
+  return {
+    ...transform,
+    x: 0,
+    y: Math.max(minY, Math.min(maxY, transform.y)),
+  };
+};
 
 function getBookmarkId(bookmarkItem: BookmarkItem, index: number) {
   return `${index}-${bookmarkItem.title}-${bookmarkItem.url}`;
@@ -162,29 +180,18 @@ function BookmarkSettingsPanel({ onBack }: { onBack: () => void }) {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <Button
-          type="primary"
-          icon={<ArrowLeft className="h-4 w-4" />}
-          size="small"
-          onClick={onBack}
-        >
-          {t("bookmarkBack")}
-        </Button>
-        <Button
-          type="primary"
-          icon={<Plus className="h-4 w-4" />}
-          size="small"
-          onClick={handleAdd}
-        >
+    <div>
+      <div className="mb-2 flex shrink-0 items-center justify-between gap-3 py-2">
+        <BackButton onBack={onBack} />
+        <SettingsActionButton icon={Plus} onClick={handleAdd}>
           {t("bookmarkAdd")}
-        </Button>
+        </SettingsActionButton>
       </div>
 
       {bookmarkItems.length > 0 ? (
         <DndContext
           sensors={sensors}
+          modifiers={[restrictToList]}
           collisionDetection={closestCenter}
           onDragEnd={handleDragEnd}
         >
@@ -192,7 +199,7 @@ function BookmarkSettingsPanel({ onBack }: { onBack: () => void }) {
             items={sortableIds}
             strategy={verticalListSortingStrategy}
           >
-            <div className="space-y-3 pb-1">
+            <div className="settings-scroll-area -mx-2 space-y-3 px-2 pb-1">
               {bookmarkItems.map((bookmarkItem, index) => (
                 <SortableBookmarkItem
                   key={sortableIds[index]}

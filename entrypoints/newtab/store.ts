@@ -1,7 +1,9 @@
 import { create } from "zustand";
 import { canUseBrowserDefaultSearch } from "./utils/browserSearch";
+import { browserLocale, defaultDateInfo, regions } from "./utils/region";
 
-export type ClockFormat = "12h" | "24h";
+export type ClockFormat = "auto" | "12h" | "24h";
+export type TemperatureUnit = "C" | "F";
 export type WeatherLocationMode = "auto" | "manual";
 export type BackgroundType = "color" | "image";
 export type AppLanguage = "auto" | "zh" | "en" | "ja";
@@ -32,9 +34,16 @@ export type NewtabConfig = {
   backgroundPresetImage: string;
   enableBackgroundDots: boolean;
   enableClock: boolean;
+  region: (typeof regions)[number];
+  showSeconds: boolean;
+  dateFormat: "auto" | "ymd" | "mdy" | "dmy";
+  dateInfo: "lunar" | "week" | "day" | "none";
   clockFormat: ClockFormat;
   enableDate: boolean;
   enableWeather: boolean;
+  temperatureUnit: TemperatureUnit | "auto";
+  windUnit: "auto" | "km/h" | "mph" | "m/s";
+  pressureUnit: "auto" | "hPa" | "inHg";
   weatherLocationMode: WeatherLocationMode;
   manualWeatherLocation: ManualWeatherLocation;
   enableSearch: boolean;
@@ -75,9 +84,16 @@ const DEFAULT_CONFIG: NewtabConfig = {
   backgroundPresetImage: "0.jpg",
   enableBackgroundDots: true,
   enableClock: true,
-  clockFormat: "12h",
+  region: "auto",
+  clockFormat: "auto",
+  showSeconds: true,
+  dateFormat: "auto",
+  dateInfo: defaultDateInfo(browserLocale()),
   enableDate: true,
   enableWeather: true,
+  temperatureUnit: "auto",
+  windUnit: "auto",
+  pressureUnit: "auto",
   weatherLocationMode: "auto",
   manualWeatherLocation: {
     name: "Shanghai",
@@ -184,10 +200,72 @@ function normalizeLanguage(value: unknown): AppLanguage {
     : DEFAULT_CONFIG.language;
 }
 
+// Older saves used the UI language for dates and fixed metric units.
+export function migrateConfig(
+  config: Partial<NewtabConfig>,
+): Partial<NewtabConfig> {
+  if ("region" in config) return config;
+  const language =
+    config.language === "auto"
+      ? navigator.language.split("-")[0]
+      : config.language;
+  return {
+    region: language === "zh" ? "zh-CN" : language === "ja" ? "ja-JP" : "en-US",
+    clockFormat: "12h",
+    dateInfo: "lunar",
+    showSeconds: true,
+    dateFormat: "auto",
+    temperatureUnit: "C",
+    windUnit: "km/h",
+    pressureUnit: "hPa",
+    ...config,
+  };
+}
+
+function validOption<T extends string>(
+  value: T | undefined,
+  options: readonly T[],
+  fallback: T,
+): T {
+  return value && options.includes(value) ? value : fallback;
+}
+
 function mergeConfig(config: Partial<NewtabConfig>): NewtabConfig {
   return {
     ...DEFAULT_CONFIG,
     ...config,
+    region: validOption(config.region, regions, "auto"),
+    clockFormat: validOption(
+      config.clockFormat,
+      ["auto", "12h", "24h"],
+      "auto",
+    ),
+    showSeconds: config.showSeconds !== false,
+    dateFormat: validOption(
+      config.dateFormat,
+      ["auto", "ymd", "mdy", "dmy"],
+      "auto",
+    ),
+    dateInfo: validOption(
+      config.dateInfo,
+      ["lunar", "week", "day", "none"],
+      DEFAULT_CONFIG.dateInfo,
+    ),
+    temperatureUnit: validOption(
+      config.temperatureUnit,
+      ["auto", "C", "F"],
+      "auto",
+    ),
+    windUnit: validOption(
+      config.windUnit,
+      ["auto", "km/h", "mph", "m/s"],
+      "auto",
+    ),
+    pressureUnit: validOption(
+      config.pressureUnit,
+      ["auto", "inHg", "hPa"],
+      "auto",
+    ),
     language: normalizeLanguage(config.language),
     searchEngine: normalizeSearchEngine(config.searchEngine),
     manualWeatherLocation: {
@@ -213,7 +291,7 @@ function loadConfigFromLocalStorage() {
       return DEFAULT_CONFIG;
     }
 
-    return mergeConfig(parsedConfig);
+    return mergeConfig(migrateConfig(parsedConfig));
   } catch {
     return DEFAULT_CONFIG;
   }

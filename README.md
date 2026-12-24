@@ -114,9 +114,16 @@ animal-cross-newtab-config
 - `backgroundType`：背景类型，支持 `color` 和 `image`
 - `backgroundColor`：页面背景颜色
 - `backgroundPresetImage`：当前选中的预设图片背景 ID；选择自定义图片时值为 `custom`
-- `clockFormat`：时间制，支持 `12h` 和 `24h`
+- `region`：地区格式，默认跟随系统（`auto`），独立于界面语言
+- `clockFormat`：时间制，支持跟随地区 `auto`、`12h`、`24h`，天气详情与时钟共用
+- `showSeconds`：是否显示秒数
+- `dateFormat`：日期顺序，支持 `auto`、`ymd`、`mdy`、`dmy`
+- `dateInfo`：日期附加信息，支持农历 `lunar`、ISO 周数 `week`、年内天数 `day`、隐藏 `none`
 - `enableDate`：是否显示日期组件
 - `enableWeather`：是否显示天气组件
+- `temperatureUnit`：支持跟随地区 `auto`、摄氏度 `C`、华氏度 `F`
+- `windUnit`：风速与阵风的单位，支持 `auto`、`km/h`、`mph`、`m/s`
+- `pressureUnit`：气压单位，支持 `auto`、`hPa`、`inHg`
 - `weatherLocationMode`：天气定位模式，支持 `manual` 和 `auto`
 - `manualWeatherLocation`：手动天气位置
 - `searchEngine`：默认搜索引擎

@@ -1,0 +1,95 @@
+.paper-note {
+  --ink: #408460;
+  --fold: 1.35rem;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  width: 15rem;
+  height: 14rem;
+  padding: 1.95rem 1rem 1.1rem;
+  color: #725d42;
+  text-align: center;
+}
+
+.paper-note--sea {
+  --ink: #377f9a;
+}
+
+.paper-note__sheet {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  filter: drop-shadow(0 0.18rem 0 #92713f42);
+}
+
+.paper-note__sheet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 0.32rem;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - var(--fold)),
+    calc(100% - var(--fold)) 100%,
+    0 100%
+  );
+  background: #fffbed;
+}
+
+.paper-note__sheet::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: var(--fold);
+  height: var(--fold);
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+  border-top-left-radius: 0.24rem;
+  background: #ecdba9;
+}
+
+.paper-note__main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  gap: 0.75rem;
+  line-height: 1.15;
+}
+
+.paper-note__footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.4rem;
+  width: 94%;
+  padding-top: 0.58rem;
+  font-size: 0.9rem;
+  text-wrap: balance;
+  line-height: 1.2;
+  font-weight: 800;
+}
+
+.paper-note__weekday {
+  position: relative;
+  isolation: isolate;
+  color: #388456;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+
+.paper-note__weekday::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: auto -4% 0.05em;
+  height: 0.27em;
+  background: #fce18f99;
+  transform: rotate(-1deg);
+  border-radius: 36% 14% 45% 10%;
+}

@@ -60,8 +60,8 @@ export type DailyWeatherForecast = {
   date: string;
   condition: string;
   weatherType: string;
-  lowTemperature: number;
-  highTemperature: number;
+  lowTemperature: number | null;
+  highTemperature: number | null;
   precipitationSum: number;
   precipitationProbability: number;
   uvIndex: number;
@@ -74,8 +74,8 @@ export type HourlyWeatherForecast = {
   time: string;
   condition: string;
   weatherType: string;
-  temperature: number;
-  apparentTemperature: number;
+  temperature: number | null;
+  apparentTemperature: number | null;
   precipitation: number;
   precipitationProbability: number;
   humidity: number;
@@ -92,11 +92,11 @@ export type AirQualityData = {
 export type OpenWeatherData = {
   condition: string;
   weatherType: string;
-  currentTemperature: number;
-  lowTemperature: number;
-  highTemperature: number;
+  currentTemperature: number | null;
+  lowTemperature: number | null;
+  highTemperature: number | null;
   humidity: number;
-  apparentTemperature: number;
+  apparentTemperature: number | null;
   precipitation: number;
   pressure: number;
   windSpeed: number;
@@ -277,8 +277,8 @@ function normalizeWeather(
       date,
       condition: dailyWeatherInfo.condition,
       weatherType: dailyWeatherInfo.weatherType,
-      lowTemperature: roundNumber(response.daily?.temperature_2m_min?.[index]),
-      highTemperature: roundNumber(response.daily?.temperature_2m_max?.[index]),
+      lowTemperature: response.daily?.temperature_2m_min?.[index] ?? null,
+      highTemperature: response.daily?.temperature_2m_max?.[index] ?? null,
       precipitationSum: roundOneDecimal(
         response.daily?.precipitation_sum?.[index],
       ),
@@ -301,10 +301,8 @@ function normalizeWeather(
       time,
       condition: hourlyWeatherInfo.condition,
       weatherType: hourlyWeatherInfo.weatherType,
-      temperature: roundNumber(response.hourly?.temperature_2m?.[index]),
-      apparentTemperature: roundNumber(
-        response.hourly?.apparent_temperature?.[index],
-      ),
+      temperature: response.hourly?.temperature_2m?.[index] ?? null,
+      apparentTemperature: response.hourly?.apparent_temperature?.[index] ?? null,
       precipitation: roundOneDecimal(response.hourly?.precipitation?.[index]),
       precipitationProbability: roundNumber(
         response.hourly?.precipitation_probability?.[index],
@@ -317,16 +315,16 @@ function normalizeWeather(
   return {
     condition: weatherInfo.condition,
     weatherType: weatherInfo.weatherType,
-    currentTemperature: roundNumber(response.current?.temperature_2m),
-    lowTemperature: roundNumber(response.daily?.temperature_2m_min?.[0]),
-    highTemperature: roundNumber(response.daily?.temperature_2m_max?.[0]),
+    currentTemperature: response.current?.temperature_2m ?? null,
+    lowTemperature: response.daily?.temperature_2m_min?.[0] ?? null,
+    highTemperature: response.daily?.temperature_2m_max?.[0] ?? null,
     humidity: roundNumber(response.current?.relative_humidity_2m),
-    apparentTemperature: roundNumber(response.current?.apparent_temperature),
+    apparentTemperature: response.current?.apparent_temperature ?? null,
     precipitation: roundOneDecimal(response.current?.precipitation),
-    pressure: roundNumber(response.current?.pressure_msl),
-    windSpeed: roundOneDecimal(response.current?.wind_speed_10m),
+    pressure: response.current?.pressure_msl ?? 0,
+    windSpeed: response.current?.wind_speed_10m ?? 0,
     windDirection: roundNumber(response.current?.wind_direction_10m),
-    windGusts: roundOneDecimal(response.current?.wind_gusts_10m),
+    windGusts: response.current?.wind_gusts_10m ?? 0,
     sunrise: response.daily?.sunrise?.[0] ?? "",
     sunset: response.daily?.sunset?.[0] ?? "",
     uvIndex: roundOneDecimal(response.daily?.uv_index_max?.[0]),

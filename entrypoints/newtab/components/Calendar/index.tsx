@@ -1,4 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { Sprout } from "lucide-react";
+import { useEffect, useState } from "react";
+import { dateNumber, formatDate, resolveRegion } from "../../utils/region";
+import { useNewtabStore } from "../../store";
 import CardWithTitle from "../CardWithTitle";
 import { useI18n, type Language } from "../../i18n";
 
@@ -64,56 +67,82 @@ function formatLunarDate(
   return `${prefix} ${lunarFormatter.format(date)}`;
 }
 
-function Calendar() {
+export function CalendarContent({ preview = false }: { preview?: boolean }) {
   const { language, t } = useI18n();
+  const config = useNewtabStore((state) => state.config);
   const [now, setNow] = useState(() => new Date());
-  const locale = dateLocales[language];
+  const { locale } = resolveRegion(config);
+  const { dateInfo, dateFormat } = config;
 
   useEffect(() => {
-    const timer = window.setInterval(() => {
-      setNow(new Date());
-    }, 60 * 1000);
-
-    return () => {
-      window.clearInterval(timer);
-    };
+    const timer = window.setInterval(() => setNow(new Date()), 60000);
+    return () => window.clearInterval(timer);
   }, []);
 
-  const calendar = useMemo(() => {
-    const weekdayFormatter = new Intl.DateTimeFormat(locale, {
-      weekday: "long",
-    });
-    const dateFormatter = new Intl.DateTimeFormat(locale, {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    });
+  const weekday = new Intl.DateTimeFormat(dateLocales[language], {
+    weekday: "long",
+  }).format(now);
+  const info =
+    dateInfo === "none"
+      ? null
+      : dateInfo === "lunar"
+        ? formatLunarDate(
+            now,
+            dateLocales[language],
+            language,
+            t("lunarPrefix"),
+          )
+        : t(dateInfo === "week" ? "dateWeek" : "dateDay", {
+            number: dateNumber(now, dateInfo),
+          });
 
-    return {
-      date: dateFormatter.format(now),
-      weekday: weekdayFormatter.format(now),
-      lunarDate: formatLunarDate(now, locale, language, t("lunarPrefix")),
-    };
-  }, [language, locale, now, t]);
+  const date = formatDate(now, locale, dateFormat);
+  if (preview) {
+    return (
+      <>
+        <div className="text-sm font-bold">{date}</div>
+        <div className="text-xl font-black tracking-widest text-[#3f8f46]">
+          {weekday}
+        </div>
+        {info && (
+          <div className="rounded-full bg-[#eadfcb] px-4 py-1.5 text-sm font-bold">
+            {info}
+          </div>
+        )}
+      </>
+    );
+  }
 
   return (
-    <CardWithTitle
-      className="flex h-56 w-60 flex-col items-center justify-center gap-3 p-5 text-[#725d42] shadow-[0_8px_18px_rgba(114,93,66,0.22)]"
-      title={t("calendarTitle")}
-    >
-      <div className="text-xl font-bold">{calendar.date}</div>
-      <div
-        className={[
-          "font-black tracking-widest text-[#3f8f46]",
-          language === "en" ? "text-3xl" : "text-5xl",
-        ].join(" ")}
-      >
-        {calendar.weekday}
-        {/* Wednesday */}
+    <>
+      <div className="paper-note__main flex-col">
+        <div className="text-lg font-bold leading-tight">{date}</div>
+        <div
+          className={`paper-note__weekday ${language === "en" ? "text-3xl" : "text-5xl"}`}
+        >
+          {weekday}
+        </div>
       </div>
-      <div className="flex w-fit items-center gap-3 rounded-full bg-[#eadfcb] px-4 py-2 text-base font-semibold">
-        {calendar.lunarDate}
-      </div>
+      {info && (
+        <div className="paper-note__footer">
+          <Sprout
+            size={18}
+            strokeWidth={2.6}
+            className="shrink-0 text-[#62a975]"
+            aria-hidden="true"
+          />
+          {info}
+        </div>
+      )}
+    </>
+  );
+}
+
+function Calendar() {
+  const { t } = useI18n();
+  return (
+    <CardWithTitle pattern="meadow" title={t("calendarTitle")}>
+      <CalendarContent />
     </CardWithTitle>
   );
 }

@@ -1,7 +1,11 @@
 import { useRef, useState, type ChangeEvent } from "react";
 import { Button, Typewriter } from "animal-island-ui";
 import { Download, Upload } from "lucide-react";
-import { useNewtabStore, type NewtabConfig } from "../../../store";
+import {
+  migrateConfig,
+  useNewtabStore,
+  type NewtabConfig,
+} from "../../../store";
 import { useI18n } from "../../../i18n";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -53,7 +57,13 @@ function ConfigSyncTabPanel() {
         return;
       }
 
-      updateConfig(parsedConfig as Partial<NewtabConfig>);
+      const imported = parsedConfig as Partial<NewtabConfig>;
+      // Partial imports only update the fields supplied by the user.
+      updateConfig(
+        "clockFormat" in imported && "bookmarkItems" in imported
+          ? migrateConfig(imported)
+          : imported,
+      );
       setSyncMessage(t("syncImported"));
       setBigLoading(true);
       setTimeout(() => {

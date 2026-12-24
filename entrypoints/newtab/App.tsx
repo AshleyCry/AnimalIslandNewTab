@@ -155,10 +155,12 @@ function App() {
             <span>Nook Inc.</span>
           </div>
         </Typewriter>
-        <main className="relative z-10 flex w-full max-w-5xl flex-col items-center gap-7 sm:gap-10 lg:gap-12">
+        <main
+          className={`relative z-10 flex w-full max-w-5xl flex-col items-center gap-7 sm:gap-10 lg:gap-12 ${config.enableDate || config.enableWeather ? "lg:mt-8 lg:mb-3" : ""}`}
+        >
           <section className="relative flex w-full justify-center">
             {config.enableDate ? (
-              <div className="absolute -left-10 top-1/2 z-10 hidden -translate-y-1/2 -rotate-7 lg:block">
+              <div className="absolute -left-3 top-1/2 z-10 hidden -translate-y-1/2 -rotate-7 scale-[0.82] lg:block min-[67.5rem]:-left-6 min-[67.5rem]:scale-90 min-[72rem]:-left-10 min-[72rem]:scale-100">
                 <Calendar />
               </div>
             ) : null}
@@ -166,7 +168,7 @@ function App() {
               <Clock />
             </div>
             {config.enableWeather ? (
-              <div className="absolute -right-10 top-1/2 z-10 hidden -translate-y-1/2 rotate-3 lg:block">
+              <div className="absolute -right-3 top-1/2 z-10 hidden -translate-y-1/2 rotate-3 scale-[0.82] lg:block min-[67.5rem]:-right-6 min-[67.5rem]:scale-90 min-[72rem]:-right-10 min-[72rem]:scale-100">
                 <Weather />
               </div>
             ) : null}
