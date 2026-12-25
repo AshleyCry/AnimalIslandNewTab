@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from "react";
+import { ChristmasDecoration, useChristmas } from "../../Christmas";
 import "./index.css";
 
 export type TapePattern = "meadow" | "sea";
@@ -12,16 +13,24 @@ export function TapeTitle({
 }) {
   const id = useId();
   const meadow = pattern === "meadow";
+  const { day } = useChristmas();
+  const color = day
+    ? meadow
+      ? "#c94d48"
+      : "#26806b"
+    : meadow
+      ? "#7ed1ae"
+      : "#84c9e5";
 
   return (
-    <div className="note-tape">
+    <div className="note-tape" style={day ? { color: "#fffbea" } : undefined}>
       <svg viewBox="0 0 156 40" preserveAspectRatio="none" aria-hidden="true">
         <defs>
           <pattern
             id={id}
             patternUnits="userSpaceOnUse"
-            width={meadow ? 120 : 32}
-            height={meadow ? 40 : 16}
+            width="120"
+            height="40"
           >
             {meadow ? (
               <g transform="translate(18 15)" fill="#fffeec">
@@ -44,19 +53,20 @@ export function TapeTitle({
                 </g>
               </g>
             ) : (
-              <g
-                fill="none"
-                stroke="#fffef0"
-                strokeWidth="2.1"
-                strokeLinecap="round"
-              >
-                <path d="M-8 6 Q0 -2 8 6 T24 6 T40 6" />
+              <g transform="translate(18 20)">
+                <g transform="translate(-3 -3.5)" fill="#ffcf57">
+                  <circle r="5" />
+                  <path
+                    d="M0-9V-7.5M-6.4-6.4l1.1 1.1M-9 0h1.5M6.4-6.4 5.3-5.3"
+                    stroke="#ffcf57"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  />
+                </g>
                 <path
-                  stroke="#428db3"
-                  strokeOpacity=".65"
-                  d="M4 13 Q9 8 14 13"
+                  fill="#fffef0"
+                  d="M-5 8a4 4 0 1 1 0-8 6.3 6.3 0 0 1 12 1 3.5 3.5 0 0 1 0 7Z"
                 />
-                <circle cx="24" cy="3" r="1" />
               </g>
             )}
           </pattern>
@@ -64,27 +74,17 @@ export function TapeTitle({
             id={id + "-cut"}
             d="M3 2 L51 1 78 1.6 152 1 150 5 155 9 151 13 154 17 150 22 155 26 151 30 153 34 150 38 100 39 56 38 2 39 5 34 1 30 4 25 1 21 5 16 2 13 5 9 1 6Z"
           />
-          <linearGradient id={id + "-edges"}>
-            <stop offset="10%" stopColor="white" />
-            <stop offset="22%" stopColor="white" stopOpacity="0" />
-            <stop offset="78%" stopColor="white" stopOpacity="0" />
-            <stop offset="90%" stopColor="white" />
-          </linearGradient>
-          <mask id={id + "-mask"}>
-            <rect width="156" height="40" fill={`url(#${id}-edges)`} />
-          </mask>
         </defs>
         <use
           href={"#" + id + "-cut"}
-          fill={meadow ? "#7ed1ae" : "#84c9e5"}
-          fillOpacity=".88"
+          fill={color}
+          fillOpacity={day ? 1 : 0.88}
         />
-        <use
-          href={"#" + id + "-cut"}
-          fill={`url(#${id})`}
-          mask={meadow ? undefined : `url(#${id}-mask)`}
-          opacity=".9"
-        />
+        {day ? (
+          <ChristmasDecoration part={pattern} />
+        ) : (
+          <use href={"#" + id + "-cut"} fill={`url(#${id})`} opacity=".9" />
+        )}
         <path d="M6 3L149 2M6 37L149 36" stroke="#fff" strokeOpacity=".28" />
       </svg>
       <span className="note-caption">{children}</span>

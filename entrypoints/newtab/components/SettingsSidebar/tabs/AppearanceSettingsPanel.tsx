@@ -1,9 +1,15 @@
 import { useEffect, useState } from "react";
 import { Button, Switch } from "animal-island-ui";
-import { ImagePlus } from "lucide-react";
+import { Eye, EyeOff, ImagePlus } from "lucide-react";
 import { useNewtabStore } from "../../../store";
 import BackgroundColorPalette from "./BackgroundColorPalette";
-import { Choice } from "./SettingsControls";
+import { useChristmas } from "../../Christmas";
+import {
+  Choice,
+  Section,
+  SettingsActionButton,
+  Toggle,
+} from "./SettingsControls";
 import { backgroundPresets } from "../../../backgroundPresets";
 import {
   CUSTOM_BACKGROUND_IMAGE_ID,
@@ -16,6 +22,7 @@ const COLLAPSED_BACKGROUND_PRESET_COUNT = 6;
 
 function AppearanceSettingsPanel() {
   const { t } = useI18n();
+  const { inSeason, preview, togglePreview } = useChristmas();
   const config = useNewtabStore((state) => state.config);
   const updateConfig = useNewtabStore((state) => state.updateConfig);
   const backgroundCustomImageUpdatedAt = useNewtabStore(
@@ -197,6 +204,18 @@ function AppearanceSettingsPanel() {
           </div>
         </div>
       ) : null}
+      <Section title={t("holidaySection")}>
+        <p className="text-xs">{t("christmasDates")}</p>
+        <Toggle field="enableSnowfall" label={t("christmasSnow")} />
+        {!inSeason && (
+          <SettingsActionButton
+            icon={preview ? EyeOff : Eye}
+            onClick={togglePreview}
+          >
+            {t(preview ? "christmasPreviewEnd" : "christmasPreview")}
+          </SettingsActionButton>
+        )}
+      </Section>
     </div>
   );
 }

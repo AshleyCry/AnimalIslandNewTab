@@ -17,6 +17,7 @@ Preview: https://ashleycry.github.io/AnimalIslandNewTab
 - Weather widget: fetches weather, temperature, humidity, location, and air quality data from Open-Meteo.
 - Weather details sidebar: click the weather card to view current weather, next 24 hours, next 15 days, UV index, feels-like temperature, wind, sunrise and sunset, pressure, and more.
 - Background settings: supports solid colors, preset images, and local custom background images.
+- From December 20 to 26, the island has Christmas decorations and a daily gift. Use the tree switch at the bottom right of the new tab page to turn the festivities on or off. Go to Settings → Appearance → Holiday surprises to preview them outside the season or disable just the snowfall.
 - Shortcuts: supports custom shortcuts, pagination, editing, and deletion.
 - Shortcut favicon cache: fetched favicons are cached in IndexedDB and reused locally on later visits.
 - Settings sidebar: supports page configuration, config import, and JSON export.

@@ -1,0 +1,151 @@
+.santa,
+.holly,
+.snow-drifts,
+.snowfall {
+  position: absolute;
+  pointer-events: none;
+}
+
+.santa {
+  inset: 0;
+}
+
+.santa-snow {
+  position: absolute;
+  width: 3.2em;
+  top: -0.5em;
+  left: 1.1em;
+}
+
+.santa-hat {
+  position: absolute;
+  width: 2.65em;
+  top: -0.81em;
+  right: -1.05em;
+  transform: rotate(22deg);
+  overflow: visible;
+}
+
+.santa-pom {
+  transform-origin: 63px 24px;
+}
+
+.holly {
+  width: clamp(3.25rem, 8vw, 5.5rem);
+  right: -1.25rem;
+  top: -1.9rem;
+  transform: rotate(24deg);
+}
+
+.snow-drifts {
+  inset: 0;
+  z-index: 1;
+  fill: #fff;
+  filter: drop-shadow(0 2px 0 #c4e3ed);
+}
+
+.snow-drifts svg {
+  position: absolute;
+  bottom: calc(100% - 0.4rem);
+  width: min(8.25rem, 28%);
+  left: 8%;
+}
+
+.snow-drifts svg + svg {
+  width: min(5.75rem, 20%);
+  left: auto;
+  right: 10%;
+}
+
+.snowfall {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  color: white;
+}
+
+.snowfall span {
+  position: absolute;
+  top: -24px;
+  aspect-ratio: 1;
+  animation: snowfall linear infinite;
+}
+
+.snowfall span:empty {
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.snowfall[data-paused="true"] span {
+  animation-play-state: paused;
+}
+
+@keyframes snowfall {
+  from {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(1.4rem, calc(25vh + 6px)) rotate(40deg);
+  }
+  50% {
+    transform: translate(-0.5rem, calc(50vh + 12px)) rotate(80deg);
+  }
+  75% {
+    transform: translate(1rem, calc(75vh + 18px)) rotate(120deg);
+  }
+  to {
+    transform: translate(-1rem, calc(100vh + 24px)) rotate(160deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nook-badge:hover .santa-pom {
+    animation: pom-swing 0.65s ease-out;
+  }
+}
+
+@keyframes pom-swing {
+  25% {
+    transform: rotate(-36deg);
+  }
+  55% {
+    transform: rotate(22deg);
+  }
+  80% {
+    transform: rotate(-10deg);
+  }
+}
+
+@media (max-height: 52.5rem), (max-width: 53rem) {
+  .nook-badge:has(.santa) {
+    top: 1.25rem;
+  }
+}
+
+@media (max-height: 44rem) {
+  .nook-badge:has(.santa) {
+    top: 1.1rem;
+    font-size: 0.9rem;
+  }
+
+  .snow-drifts svg {
+    transform: scaleY(0.55);
+    transform-origin: bottom;
+  }
+}
+
+@media (max-width: 40rem) {
+  .holly {
+    top: -1.35rem;
+    right: -0.8rem;
+  }
+  .snowfall span:nth-child(n + 29) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowfall {
+    display: none;
+  }
+}

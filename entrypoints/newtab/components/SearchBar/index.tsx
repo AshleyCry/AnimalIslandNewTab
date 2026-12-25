@@ -8,6 +8,7 @@ import {
 } from "../../utils/browserSearch";
 import { useI18n } from "../../i18n";
 import { fetchSearchSuggestions } from "../../utils/searchSuggestions";
+import { ChristmasDecoration } from "../Christmas";
 import EngineIcon from "./EngineIcon";
 import "./style.css";
 
@@ -184,6 +185,7 @@ export function SearchBar() {
 
   return (
     <div className="island-search mt-2 sm:mt-4">
+      <ChristmasDecoration part="drifts" />
       <form onSubmit={handleSearch}>
         <div className="search-engine-select">
           <span className="engine-icon" aria-hidden="true">

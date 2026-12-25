@@ -34,6 +34,8 @@ export type NewtabConfig = {
   backgroundColor: string;
   backgroundPresetImage: string;
   enableBackgroundDots: boolean;
+  enableChristmas: boolean;
+  enableSnowfall: boolean;
   enableClock: boolean;
   region: (typeof regions)[number];
   showSeconds: boolean;
@@ -84,6 +86,8 @@ const DEFAULT_CONFIG: NewtabConfig = {
   backgroundColor: "#f8efbc",
   backgroundPresetImage: "0.jpg",
   enableBackgroundDots: true,
+  enableChristmas: true,
+  enableSnowfall: true,
   enableClock: true,
   region: "auto",
   clockFormat: "auto",
@@ -242,6 +246,8 @@ function mergeConfig(config: Partial<NewtabConfig>): NewtabConfig {
       "auto",
     ),
     showSeconds: config.showSeconds !== false,
+    enableChristmas: config.enableChristmas !== false,
+    enableSnowfall: config.enableSnowfall !== false,
     dateFormat: validOption(
       config.dateFormat,
       ["auto", "ymd", "mdy", "dmy"],

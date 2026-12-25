@@ -3,6 +3,11 @@ import { Button, Cursor } from "animal-island-ui";
 import "animal-island-ui/dist/index.css";
 import "./App.css";
 import { useNewtabStore } from "./store";
+import {
+  ChristmasDecoration,
+  ChristmasProvider,
+  ChristmasSwitch,
+} from "./components/Christmas";
 import Calendar from "./components/Calendar";
 import Clock from "./components/Clock";
 import Weather from "./components/Weather";
@@ -104,7 +109,7 @@ function App() {
   ]);
 
   return (
-    <>
+    <ChristmasProvider onPreview={() => setIsSettingsOpen(false)}>
       <Cursor
         className="newtab-page relative flex min-h-screen w-full flex-col items-center justify-center overflow-x-hidden overflow-y-auto p-5"
         style={{
@@ -146,9 +151,11 @@ function App() {
             }}
           />
         ) : null}
+        <ChristmasDecoration part="snow" />
         <div className="nook-badge">
           <LeafIcon aria-hidden="true" />
           Nook Inc.
+          <ChristmasDecoration part="hat" />
         </div>
         <main
           className={`relative z-10 flex w-full max-w-5xl flex-col items-center gap-7 sm:gap-10 lg:gap-12 ${config.enableDate || config.enableWeather ? "lg:mt-8 lg:mb-3" : ""}`}
@@ -161,6 +168,7 @@ function App() {
             ) : null}
             <div className="relative z-20">
               <Clock />
+              <ChristmasDecoration part="holly" />
             </div>
             {config.enableWeather ? (
               <div className="absolute -right-3 top-1/2 z-10 hidden -translate-y-1/2 rotate-3 scale-[0.82] lg:block min-[67.5rem]:-right-6 min-[67.5rem]:scale-90 min-[72rem]:-right-10 min-[72rem]:scale-100">
@@ -176,7 +184,7 @@ function App() {
           onClose={() => setIsSettingsOpen(false)}
         />
       </Cursor>
-      <Cursor className="pointer-events-none fixed bottom-4 z-40 w-screen sm:bottom-8 [&_button]:pointer-events-auto">
+      <Cursor className="newtab-actions pointer-events-none fixed bottom-4 z-40 w-screen sm:bottom-8 [&_button]:pointer-events-auto">
         <div className="flex justify-between px-4 sm:px-8">
           <div className="flex gap-4">
             <Button
@@ -186,7 +194,9 @@ function App() {
               onClick={() => window.open(GITHUB_REPOSITORY_URL, "_blank")}
             />
           </div>
-          <div className="flex gap-4">
+          <div className="flex items-center gap-4">
+            <ChristmasDecoration part="gift" />
+            <ChristmasSwitch />
             <Button
               type="primary"
               size="large"
@@ -196,7 +206,7 @@ function App() {
           </div>
         </div>
       </Cursor>
-    </>
+    </ChristmasProvider>
   );
 }
 

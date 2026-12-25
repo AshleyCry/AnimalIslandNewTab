@@ -95,12 +95,12 @@
   transform: rotate(0deg);
 }
 
-.nook-badge svg {
+.nook-badge > svg:first-child {
   width: 1.37em;
   rotate: 8deg;
 }
 
-.nook-badge path {
+.nook-badge > svg:first-child path {
   fill: currentColor;
 }
 
@@ -200,5 +200,45 @@
   .bookmark-icon,
   .page-dots button::after {
     transition: none;
+  }
+}
+
+.christmas-switch:has([aria-checked="false"]) svg {
+  filter: grayscale(1);
+  opacity: 0.68;
+}
+
+@media (max-width: 26rem) {
+  .newtab-actions:has(.christmas-switch)
+    button:not([role="switch"], .christmas-gift) {
+    width: 3.125rem;
+    padding-inline: 0;
+  }
+
+  .newtab-actions div:has(> .christmas-switch) {
+    gap: 0.625rem;
+  }
+}
+
+/* On short screens let the footer follow the page below the last shortcuts. */
+@media (width < 53rem) and (max-height: 48rem),
+  (53rem <= width < 90rem) and (max-height: 41rem) {
+  #root:has(.christmas-switch) {
+    position: relative;
+  }
+
+  .newtab-actions:has(.christmas-switch) {
+    position: absolute;
+    bottom: 0.75rem;
+  }
+
+  #root:has(.christmas-switch) .newtab-page {
+    padding-bottom: 4.25rem;
+  }
+
+  @media (min-width: 46rem) {
+    #root:has(.christmas-switch) .newtab-page:has(.page-dots) {
+      padding-bottom: 1.625rem;
+    }
   }
 }
