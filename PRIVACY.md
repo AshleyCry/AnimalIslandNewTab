@@ -15,7 +15,7 @@ The extension stores your configuration locally in your browser, including:
 - Date and weather display preferences
 - Selected search engine
 - Custom shortcut names, URLs, colors and uploaded icons
-- Christmas and snowfall preferences, plus the date and greeting number of the last gift you opened
+- Holiday effects preference, plus the date and greeting number of the last gift you opened
 - Weather location settings
 
 This information is stored using browser local storage and remains on your device.

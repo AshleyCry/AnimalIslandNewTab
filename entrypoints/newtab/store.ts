@@ -35,7 +35,6 @@ export type NewtabConfig = {
   backgroundPresetImage: string;
   enableBackgroundDots: boolean;
   enableChristmas: boolean;
-  enableSnowfall: boolean;
   enableClock: boolean;
   region: (typeof regions)[number];
   showSeconds: boolean;
@@ -87,7 +86,6 @@ const DEFAULT_CONFIG: NewtabConfig = {
   backgroundPresetImage: "0.jpg",
   enableBackgroundDots: true,
   enableChristmas: true,
-  enableSnowfall: true,
   enableClock: true,
   region: "auto",
   clockFormat: "auto",
@@ -235,7 +233,11 @@ function validOption<T extends string>(
   return value && options.includes(value) ? value : fallback;
 }
 
-function mergeConfig(config: Partial<NewtabConfig>): NewtabConfig {
+// Drop the retired snowfall preference from older saves and imports.
+function mergeConfig({
+  enableSnowfall: _legacySnowfall,
+  ...config
+}: Partial<NewtabConfig> & { enableSnowfall?: unknown }): NewtabConfig {
   return {
     ...DEFAULT_CONFIG,
     ...config,
@@ -247,7 +249,6 @@ function mergeConfig(config: Partial<NewtabConfig>): NewtabConfig {
     ),
     showSeconds: config.showSeconds !== false,
     enableChristmas: config.enableChristmas !== false,
-    enableSnowfall: config.enableSnowfall !== false,
     dateFormat: validOption(
       config.dateFormat,
       ["auto", "ymd", "mdy", "dmy"],

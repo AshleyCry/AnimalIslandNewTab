@@ -1,15 +1,9 @@
 import { useEffect, useState } from "react";
 import { Button, Switch } from "animal-island-ui";
-import { Eye, EyeOff, ImagePlus } from "lucide-react";
+import { ImagePlus } from "lucide-react";
 import { useNewtabStore } from "../../../store";
 import BackgroundColorPalette from "./BackgroundColorPalette";
-import { useChristmas } from "../../Christmas";
-import {
-  Choice,
-  Section,
-  SettingsActionButton,
-  Toggle,
-} from "./SettingsControls";
+import { Choice } from "./SettingsControls";
 import { backgroundPresets } from "../../../backgroundPresets";
 import {
   CUSTOM_BACKGROUND_IMAGE_ID,
@@ -20,9 +14,17 @@ import { useI18n } from "../../../i18n";
 
 const COLLAPSED_BACKGROUND_PRESET_COUNT = 6;
 
+function backgroundTileClass(selected: boolean) {
+  return [
+    "aspect-[7/5] min-h-16 w-full overflow-hidden rounded-lg border-3 bg-[#f7f3df] transition-all",
+    selected
+      ? "scale-105 border-[#59C19D] shadow-[0_0_0_3px_rgba(89,193,157,0.22)]"
+      : "border-white shadow-[0_3px_0_#c4b89e] hover:-translate-y-0.5",
+  ].join(" ");
+}
+
 function AppearanceSettingsPanel() {
   const { t } = useI18n();
-  const { inSeason, preview, togglePreview } = useChristmas();
   const config = useNewtabStore((state) => state.config);
   const updateConfig = useNewtabStore((state) => state.updateConfig);
   const backgroundCustomImageUpdatedAt = useNewtabStore(
@@ -37,6 +39,10 @@ function AppearanceSettingsPanel() {
     useState("");
   const hasHiddenBackgroundPresets =
     backgroundPresets.length + 1 > COLLAPSED_BACKGROUND_PRESET_COUNT;
+  const collapsed = hasHiddenBackgroundPresets && !isBackgroundPresetExpanded;
+  const visiblePresets = collapsed
+    ? backgroundPresets.slice(0, COLLAPSED_BACKGROUND_PRESET_COUNT)
+    : backgroundPresets;
   const handleCustomBackgroundUpload = async (
     event: React.ChangeEvent<HTMLInputElement>,
   ) => {
@@ -113,13 +119,8 @@ function AppearanceSettingsPanel() {
             {t("settingsBackgroundImage")}
           </span>
           <div className="flex flex-col gap-3 rounded-2xl bg-[#fff9] p-2">
-            <div
-              className={[
-                "grid grid-cols-3 gap-2 overflow-hidden transition-all duration-300 ease-in-out p-1",
-                isBackgroundPresetExpanded ? "" : "max-h-32",
-              ].join(" ")}
-            >
-              {backgroundPresets.map((preset, index) => {
+            <div className="grid grid-cols-3 gap-2 p-1">
+              {visiblePresets.map((preset, index) => {
                 const isSelected = config.backgroundPresetImage === preset.id;
 
                 return (
@@ -130,12 +131,7 @@ function AppearanceSettingsPanel() {
                       index: index + 1,
                     })}
                     aria-pressed={isSelected}
-                    className={[
-                      "h-14 w-full overflow-hidden rounded-lg border-3 bg-[#f7f3df] transition-all",
-                      isSelected
-                        ? "scale-105 border-[#59C19D] shadow-[0_0_0_3px_rgba(89,193,157,0.22)]"
-                        : "border-white shadow-[0_3px_0_#c4b89e] hover:-translate-y-0.5",
-                    ].join(" ")}
+                    className={backgroundTileClass(isSelected)}
                     onClick={() =>
                       updateConfig({
                         backgroundType: "image",
@@ -153,10 +149,10 @@ function AppearanceSettingsPanel() {
               })}
               <label
                 className={[
-                  "relative flex h-14 w-full cursor-pointer overflow-hidden rounded-lg border-3 bg-[#f7f3df] transition-all",
-                  config.backgroundPresetImage === CUSTOM_BACKGROUND_IMAGE_ID
-                    ? "scale-105 border-[#59C19D] shadow-[0_0_0_3px_rgba(89,193,157,0.22)]"
-                    : "border-white shadow-[0_3px_0_#c4b89e] hover:-translate-y-0.5",
+                  collapsed ? "hidden" : "relative flex cursor-pointer",
+                  backgroundTileClass(
+                    config.backgroundPresetImage === CUSTOM_BACKGROUND_IMAGE_ID,
+                  ),
                 ].join(" ")}
               >
                 {customBackgroundPreviewSrc ? (
@@ -190,6 +186,7 @@ function AppearanceSettingsPanel() {
               <Button
                 type="primary"
                 size="small"
+                aria-expanded={isBackgroundPresetExpanded}
                 onClick={() =>
                   setIsBackgroundPresetExpanded(
                     (currentExpanded) => !currentExpanded,
@@ -204,18 +201,6 @@ function AppearanceSettingsPanel() {
           </div>
         </div>
       ) : null}
-      <Section title={t("holidaySection")}>
-        <p className="text-xs">{t("christmasDates")}</p>
-        <Toggle field="enableSnowfall" label={t("christmasSnow")} />
-        {!inSeason && (
-          <SettingsActionButton
-            icon={preview ? EyeOff : Eye}
-            onClick={togglePreview}
-          >
-            {t(preview ? "christmasPreviewEnd" : "christmasPreview")}
-          </SettingsActionButton>
-        )}
-      </Section>
     </div>
   );
 }

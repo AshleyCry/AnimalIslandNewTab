@@ -22,12 +22,7 @@ const browserLanguageMap: Record<string, Language> = {
 
 const translations = {
   zh: {
-    holidaySection: "节日彩蛋",
     christmasEnabled: "圣诞节彩蛋",
-    christmasDates: "每年 12 月 20 日至 26 日（当地时间），主页右下角会出现圣诞树开关。",
-    christmasSnow: "飘雪效果",
-    christmasPreview: "预览圣诞节效果",
-    christmasPreviewEnd: "结束预览",
     christmasOpen: "拆开今天的礼物",
     christmasRead: "再读一次贺卡",
     christmasTitle: "圣诞快乐！",
@@ -208,12 +203,7 @@ const translations = {
     sidebarClose: "关闭{title}侧边栏",
   },
   en: {
-    holidaySection: "Holiday surprises",
     christmasEnabled: "Christmas surprises",
-    christmasDates: "The Christmas tree switch appears at the bottom right of the new tab page December 20–26 (local time).",
-    christmasSnow: "Falling snow",
-    christmasPreview: "Preview Christmas",
-    christmasPreviewEnd: "End preview",
     christmasOpen: "Open today’s present",
     christmasRead: "Read your card again",
     christmasTitle: "Merry Christmas!",
@@ -396,12 +386,7 @@ const translations = {
     sidebarClose: "Close {title} sidebar",
   },
   ja: {
-    holidaySection: "季節のお楽しみ",
     christmasEnabled: "クリスマスのお楽しみ",
-    christmasDates: "毎年12月20日〜26日（現地時間）は、ホーム画面右下でクリスマスの演出を切り替えられます。",
-    christmasSnow: "雪を降らせる",
-    christmasPreview: "クリスマスをプレビュー",
-    christmasPreviewEnd: "プレビューを終了",
     christmasOpen: "今日のプレゼントを開ける",
     christmasRead: "カードをもう一度読む",
     christmasTitle: "メリークリスマス！",

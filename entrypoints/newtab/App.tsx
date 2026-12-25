@@ -109,7 +109,7 @@ function App() {
   ]);
 
   return (
-    <ChristmasProvider onPreview={() => setIsSettingsOpen(false)}>
+    <ChristmasProvider>
       <Cursor
         className="newtab-page relative flex min-h-screen w-full flex-col items-center justify-center overflow-x-hidden overflow-y-auto p-5"
         style={{

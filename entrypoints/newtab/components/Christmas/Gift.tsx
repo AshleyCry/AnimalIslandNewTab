@@ -64,16 +64,10 @@ function Present() {
   );
 }
 
-export default function Gift({
-  day,
-  preview,
-}: {
-  day: number;
-  preview: boolean;
-}) {
+export default function Gift({ day }: { day: number }) {
   const { t, language } = useI18n();
   const [index, setIndex] = useState(() => {
-    const gift = preview ? null : readGift();
+    const gift = readGift();
     return gift?.day === day ? gift.index : null;
   });
   const [card, setCard] = useState<"opening" | "reading" | null>(null);
@@ -82,7 +76,6 @@ export default function Gift({
   const label = t(index === null ? "christmasOpen" : "christmasRead");
 
   useEffect(() => {
-    if (preview) return;
     function sync(event: StorageEvent) {
       if (event.key !== GIFT_KEY) return;
       const gift = readGift();
@@ -90,7 +83,7 @@ export default function Gift({
     }
     window.addEventListener("storage", sync);
     return () => window.removeEventListener("storage", sync);
-  }, [day, preview]);
+  }, [day]);
 
   useEffect(() => {
     if (card) dialog.current?.showModal();
@@ -99,18 +92,16 @@ export default function Gift({
   function open() {
     if (index === null) {
       // Skip the last greeting so two consecutive gifts always differ.
-      const last = preview ? null : readGift();
+      const last = readGift();
       const count = greetings.length - (last ? 1 : 0);
       const pick = Math.floor(Math.random() * count);
       const next = last && pick >= last.index ? pick + 1 : pick;
       setIndex(next);
       setCard("opening");
-      if (!preview) {
-        try {
-          localStorage.setItem(GIFT_KEY, JSON.stringify({ day, index: next }));
-        } catch {
-          // Keep this tab's card available even when storage is full.
-        }
+      try {
+        localStorage.setItem(GIFT_KEY, JSON.stringify({ day, index: next }));
+      } catch {
+        // Keep this tab's card available even when storage is full.
       }
     } else {
       setCard("reading");

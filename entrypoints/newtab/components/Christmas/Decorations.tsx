@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { useNewtabStore } from "../../store";
 import type { TapePattern } from "../ui/TapeTitle";
 import Gift from "./Gift";
 import "./decorations.css";
@@ -176,7 +175,6 @@ const flakes = Array.from({ length: 52 }, (_, i) => {
 });
 
 function Snowfall() {
-  const enabled = useNewtabStore((state) => state.config.enableSnowfall);
   const [paused, setPaused] = useState(document.hidden);
   useEffect(() => {
     function sync() {
@@ -185,7 +183,6 @@ function Snowfall() {
     document.addEventListener("visibilitychange", sync);
     return () => document.removeEventListener("visibilitychange", sync);
   }, []);
-  if (!enabled) return null;
   return (
     <div className="snowfall" data-paused={paused} aria-hidden="true">
       {flakes}
@@ -196,11 +193,9 @@ function Snowfall() {
 export default function Decorations({
   part,
   day,
-  preview,
 }: {
   part: DecorationPart;
   day: number;
-  preview: boolean;
 }) {
   switch (part) {
     case "snow":
@@ -212,7 +207,7 @@ export default function Decorations({
     case "drifts":
       return <Drifts />;
     case "gift":
-      return <Gift key={day} day={day} preview={preview} />;
+      return <Gift key={day} day={day} />;
     default:
       return <TapePrint pattern={part} />;
   }
