@@ -75,10 +75,10 @@ export default defineConfig({
     },
   },
   manifest: {
-    name: "Animal Island New Tab",
+    name: "Animal Crossing New Tab",
     description: "__MSG_extDescription__",
     default_locale: "en",
-    version: "1.1.1",
+    version: "1.3.0",
     manifest_version: 3,
     permissions: ["geolocation", "search"],
     host_permissions: [

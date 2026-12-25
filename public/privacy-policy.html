@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Privacy Policy | Animal Island New Tab</title>
+    <title>Privacy Policy | Animal Crossing New Tab</title>
     <style>
       :root {
         color: #2f281f;
@@ -68,26 +68,27 @@
   <body>
     <main>
       <h1>Privacy Policy</h1>
-      <p class="effective-date">Effective date: June 1, 2026</p>
+      <p class="effective-date">Effective December 25, 2026</p>
 
       <p>
-        Animal Island New Tab is a browser extension that replaces the default
+        Animal Crossing New Tab is a browser extension that replaces the default
         new tab page with a cozy personal start page. This privacy policy
         explains what data the extension uses and how it is handled.
       </p>
 
       <h2>Information We Collect</h2>
       <p>
-        Animal Island New Tab does not collect, sell, or share personal
+        Animal Crossing New Tab does not collect, sell, or share personal
         information for advertising or tracking.
       </p>
       <p>
-        The extension stores your configuration locally in your browser,
-        including:
+        The extension saves the following preferences and data in your browser's
+        localStorage.
       </p>
       <ul>
-        <li>Background color</li>
-        <li>Clock format</li>
+        <li>Language and region</li>
+        <li>Background color, pattern and selected image ID</li>
+        <li>Clock format and seconds display</li>
         <li>Date and weather display preferences</li>
         <li>Selected search engine</li>
         <li>Custom shortcut names, URLs, colors and uploaded icons</li>
@@ -95,84 +96,99 @@
         <li>Weather location settings</li>
       </ul>
       <p>
-        This information is stored using browser local storage and remains on
-        your device.
+        The extension stores custom background images in IndexedDB on your
+        device.
+      </p>
+
+      <h2>Configuration Exports</h2>
+      <p>
+        When you export your settings, the extension downloads a JSON file that
+        includes your shortcut names, URLs, uploaded icons and manual weather
+        location settings, including coordinates. Custom background image files
+        and cached website icons are excluded. Review the file before sharing
+        it.
       </p>
 
       <h2>Location Permission</h2>
       <p>
-        Animal Island New Tab may request access to your location only when you
-        enable weather and choose automatic location mode.
+        The extension requests your device's location only when the weather
+        widget is enabled and automatic location is selected. Both settings are
+        on by default.
       </p>
       <p>
-        Your location is used only to fetch local weather information. The
-        extension does not use location data for advertising, tracking,
-        analytics, or profiling.
+        The extension uses your location to show local weather and air quality.
+        It does not use location data for advertising, tracking, analytics, or
+        profiling.
       </p>
       <p>
-        You can avoid automatic location access by using manual weather location
-        mode.
+        You can prevent device location requests by choosing a location manually
+        or turning off the weather widget.
       </p>
 
       <h2>Weather Data</h2>
       <p>
-        Animal Island New Tab uses Open-Meteo services to provide weather and
-        location search features:
+        The weather widget sends coordinates from your device or your manually
+        selected location to two Open-Meteo services.
       </p>
       <ul>
-        <li><code>https://api.open-meteo.com/*</code></li>
-        <li><code>https://geocoding-api.open-meteo.com/*</code></li>
+        <li><code>https://api.open-meteo.com/*</code> provides current weather and forecasts.</li>
+        <li><code>https://air-quality-api.open-meteo.com/*</code> provides the US Air Quality Index, PM2.5 and PM10 levels.</li>
       </ul>
       <p>
-        These requests are used only to retrieve weather information and
-        location search results needed by the weather widget.
+        When you search for a location manually, the extension sends the place
+        name you enter and your display language to
+        <code>https://geocoding-api.open-meteo.com/*</code> to find matching locations.
       </p>
 
       <h2>Browsing Data</h2>
       <p>
-        Animal Island New Tab does not read, collect, or transmit your browsing
-        history.
+        Animal Crossing New Tab does not read, collect, or transmit your
+        browsing history.
       </p>
       <p>
-        When you use the search bar, your query is sent directly to the search
-        engine you selected, such as Google, Bing, Baidu, or DuckDuckGo. The
-        extension does not store or process your search queries.
+        When you submit a search, your query goes to your browser's default
+        search engine or the provider you selected in the new tab page. The
+        extension does not keep a search history.
       </p>
 
       <h2>Shortcut Icons</h2>
       <p>
-        Uploaded icons are resized on your device and included in configuration exports. Shortcuts with uploaded or built-in icons require no icon lookup.
+        Uploaded icons are resized on your device and included in configuration
+        exports. Shortcuts with uploaded or built-in icons require no icon
+        lookup.
       </p>
       <p>
-        For other shortcuts, the extension may send the hostname to favicon.im, Google S2 or DuckDuckGo and request icon files from the destination site. Icon requests omit credentials, shortcut titles, URL paths and query strings from your saved link. IP addresses, single-label names, common internal suffixes and nonstandard ports are excluded. For private sites using public domain names, set a custom icon before saving to prevent lookups.
+        For other shortcuts, the extension may send the hostname to favicon.im,
+        Google S2 or DuckDuckGo and request icon files from the destination
+        site. Icon requests omit credentials, shortcut titles, URL paths and
+        query strings from your saved link. IP addresses, single-label names,
+        common internal suffixes and nonstandard ports are excluded. For private
+        sites using public domain names, set a custom icon before saving to
+        prevent lookups.
       </p>
       <p>
-        The browser stores retrieved icons and retry times in IndexedDB. Aggregate icon provider performance statistics are kept locally and are not included in exports.
+        The browser stores retrieved icons and retry times in IndexedDB.
+        Aggregate icon provider performance statistics are kept locally and are
+        not included in exports.
       </p>
+
       <h2>Data Sharing</h2>
       <p>
-        Animal Island New Tab does not sell or rent your data.
-      </p>
-      <p>
-        Weather-related requests are sent to Open-Meteo only when needed to
-        provide the weather feature.
+        Animal Crossing New Tab does not sell or rent your data.
       </p>
 
       <h2>Data Deletion</h2>
       <p>
         You can delete locally stored extension data by clearing the extension's
-        site data in your browser or removing the extension.
+        site data in your browser or removing the extension. Delete any exported
+        files separately.
       </p>
 
       <h2>Contact</h2>
       <p>
         For questions about this privacy policy, please contact the project
-        maintainer through the GitHub repository:
-      </p>
-      <p>
-        <a href="https://github.com/AshleyCry/AnimalIslandNewTab">
-          https://github.com/AshleyCry/AnimalIslandNewTab
-        </a>
+        maintainer through the <a href="https://github.com/AshleyCry/AnimalIslandNewTab">GitHub
+        repository</a>.
       </p>
     </main>
   </body>

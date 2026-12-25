@@ -1,47 +1,52 @@
 # Privacy Policy
 
-Effective date: June 1, 2026
+Effective December 25, 2026
 
-Animal Island New Tab is a browser extension that replaces the default new tab page with a cozy personal start page. This privacy policy explains what data the extension uses and how it is handled.
+Animal Crossing New Tab is a browser extension that replaces the default new tab page with a cozy personal start page. This privacy policy explains what data the extension uses and how it is handled.
 
 ## Information We Collect
 
-Animal Island New Tab does not collect, sell, or share personal information for advertising or tracking.
+Animal Crossing New Tab does not collect, sell, or share personal information for advertising or tracking.
 
-The extension stores your configuration locally in your browser, including:
+The extension saves the following preferences and data in your browser's localStorage.
 
-- Background color
-- Clock format
+- Language and region
+- Background color, pattern and selected image ID
+- Clock format and seconds display
 - Date and weather display preferences
 - Selected search engine
 - Custom shortcut names, URLs, colors and uploaded icons
 - Holiday effects preference, plus the date and greeting number of the last gift you opened
 - Weather location settings
 
-This information is stored using browser local storage and remains on your device.
+The extension stores custom background images in IndexedDB on your device.
+
+## Configuration Exports
+
+When you export your settings, the extension downloads a JSON file that includes your shortcut names, URLs, uploaded icons and manual weather location settings, including coordinates. Custom background image files and cached website icons are excluded. Review the file before sharing it.
 
 ## Location Permission
 
-Animal Island New Tab may request access to your location only when you enable weather and choose automatic location mode.
+The extension requests your device's location only when the weather widget is enabled and automatic location is selected. Both settings are on by default.
 
-Your location is used only to fetch local weather information. The extension does not use location data for advertising, tracking, analytics, or profiling.
+The extension uses your location to show local weather and air quality. It does not use location data for advertising, tracking, analytics, or profiling.
 
-You can avoid automatic location access by using manual weather location mode.
+You can prevent device location requests by choosing a location manually or turning off the weather widget.
 
 ## Weather Data
 
-Animal Island New Tab uses Open-Meteo services to provide weather and location search features:
+The weather widget sends coordinates from your device or your manually selected location to two Open-Meteo services.
 
-- `https://api.open-meteo.com/*`
-- `https://geocoding-api.open-meteo.com/*`
+- `https://api.open-meteo.com/*` provides current weather and forecasts.
+- `https://air-quality-api.open-meteo.com/*` provides the US Air Quality Index, PM2.5 and PM10 levels.
 
-These requests are used only to retrieve weather information and location search results needed by the weather widget.
+When you search for a location manually, the extension sends the place name you enter and your display language to `https://geocoding-api.open-meteo.com/*` to find matching locations.
 
 ## Browsing Data
 
-Animal Island New Tab does not read, collect, or transmit your browsing history.
+Animal Crossing New Tab does not read, collect, or transmit your browsing history.
 
-When you use the search bar, your query is sent directly to the search engine you selected, such as Google, Bing, Baidu, or DuckDuckGo. The extension does not store or process your search queries.
+When you submit a search, your query goes to your browser's default search engine or the provider you selected in the new tab page. The extension does not keep a search history.
 
 ## Shortcut Icons
 
@@ -53,16 +58,12 @@ The browser stores retrieved icons and retry times in IndexedDB. Aggregate icon 
 
 ## Data Sharing
 
-Animal Island New Tab does not sell or rent your data.
-
-Weather-related requests are sent to Open-Meteo only when needed to provide the weather feature.
+Animal Crossing New Tab does not sell or rent your data.
 
 ## Data Deletion
 
-You can delete locally stored extension data by clearing the extension's site data in your browser or removing the extension.
+You can delete locally stored extension data by clearing the extension's site data in your browser or removing the extension. Delete any exported files separately.
 
 ## Contact
 
-For questions about this privacy policy, please contact the project maintainer through the GitHub repository:
-
-https://github.com/AshleyCry/AnimalIslandNewTab
+For questions about this privacy policy, please contact the project maintainer through the [GitHub repository](https://github.com/AshleyCry/AnimalIslandNewTab).

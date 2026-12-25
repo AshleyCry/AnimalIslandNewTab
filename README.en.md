@@ -1,8 +1,10 @@
-# Animal Island New Tab
+# Animal Crossing New Tab
 
 [简体中文](README.md)
 
-A browser new tab extension inspired by Animal Crossing, built with WXT, React, and animal-island-ui.
+An unofficial, fan-made new tab extension inspired by Animal Crossing, built with WXT, React, and animal-island-ui.
+
+This project is independent of Nintendo and has no affiliation with, endorsement from, or sponsorship by Nintendo.
 
 Chrome Web Store: https://chromewebstore.google.com/detail/animal-island-new-tab/fbjccmnikphgnefincllnfhkjkcndjia
 

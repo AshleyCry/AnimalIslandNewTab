@@ -1,8 +1,10 @@
-# Animal Island New Tab
+# Animal Crossing New Tab
 
 简体中文 | <a href="./README.en.md">English</a>
 
-一个基于 WXT、React 和 animal-island-ui 开发的动物森友会风格浏览器新标签页插件。
+一款受《动物森友会》启发的非官方浏览器新标签页插件，基于 WXT、React 和 animal-island-ui 开发。
+
+本项目由爱好者独立开发，与任天堂无关联，未获任天堂认可或赞助。
 
 chrome 插件地址：https://chromewebstore.google.com/detail/animal-island-new-tab/fbjccmnikphgnefincllnfhkjkcndjia
 
