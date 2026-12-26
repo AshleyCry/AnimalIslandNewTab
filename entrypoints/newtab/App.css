@@ -51,11 +51,17 @@
   scrollbar-color: #d8c8a5 transparent;
 }
 
-/* Let submenu content shrink through the Tabs wrappers so only the body scrolls. */
+/* Give submenus the space below the header, even when they have few settings. */
+.settings-tabs:has(.settings-scroll-area),
+.settings-tabs .settings-scroll-area {
+  flex-grow: 1;
+}
+
 .settings-tabs [role="tabpanel"]:has(.settings-scroll-area),
 .settings-tabs [role="tabpanel"] :has(.settings-scroll-area) {
   display: flex;
   flex-direction: column;
+  flex-grow: 1;
   min-height: 0;
 }
 

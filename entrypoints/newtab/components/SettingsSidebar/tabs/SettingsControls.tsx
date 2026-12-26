@@ -57,6 +57,8 @@ function useSelectBounds() {
       Object.assign(list.style, {
         maxHeight: height + "px",
         overflowY: scrollable ? "auto" : "visible",
+        // Keep the hand's 12px overhang and 20px slide inside the scrollport.
+        paddingLeft: scrollable ? "34px" : "",
         scrollbarWidth: "thin",
         margin: "0",
         bottom: "auto",
@@ -76,21 +78,17 @@ function useSelectBounds() {
       list.style.right = fitsLeft ? "calc(100% + 6px)" : "0";
       list.style.left = "auto";
       list.style.top = top - trigger.top + "px";
-    };
 
-    const observer = new MutationObserver(() => {
-      position();
+      if (!scrollable) return;
       const activeId = host
         .querySelector('[role="combobox"]')
         ?.getAttribute("aria-activedescendant");
       if (activeId) {
-        const option = document.getElementById(activeId);
-        const list = option?.parentElement;
-        if (option && list && list.scrollHeight > list.clientHeight) {
-          option.scrollIntoView({ block: "nearest" });
-        }
+        document.getElementById(activeId)?.scrollIntoView({ block: "nearest" });
       }
-    });
+    };
+
+    const observer = new MutationObserver(position);
     observer.observe(host, {
       childList: true,
       subtree: true,

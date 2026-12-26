@@ -57,7 +57,7 @@ function SettingsSidebar({ open, onClose }: SettingsSidebarProps) {
       open={open}
       title={t("settingsTitle")}
       onClose={onClose}
-      contentClassName="max-sm:p-3 max-sm:gap-3"
+      contentClassName="grow max-sm:p-3 max-sm:gap-3"
       ariaLabel={t("settingsCloseSidebar")}
     >
       <Tabs
